@@ -1,3 +1,0 @@
-/home/wenghui/ClionProjects/Logcpp/src/cmake-build-debug/CMakeFiles/rebuild_cache.dir
-/home/wenghui/ClionProjects/Logcpp/src/cmake-build-debug/CMakeFiles/Logcpp.dir
-/home/wenghui/ClionProjects/Logcpp/src/cmake-build-debug/CMakeFiles/edit_cache.dir
