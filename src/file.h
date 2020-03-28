@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <time.h>
 #include <vector>
+#include "log.h"
 using namespace std;
 
 namespace ASL_NAMESPACE {
@@ -182,6 +183,15 @@ namespace ASL_NAMESPACE {
         */
 
         static void CompressionFile(char* path);
+
+
+        /**
+        * @brief 滚动日志文件更新操作
+        * @param
+        * @return
+        */
+
+        static void RotationFileHandle(asl_log_output_t* output, int lognum, vector<string> sortFile);
 
 
 

@@ -5,14 +5,13 @@
 #include "thread.h"
 #include "flags.h"
 #include "file.h"
-#include "text.h"
 
 //todo
 #include "time.h"
 
 using namespace std;
 
-string ConfigFileName = "/home/wenghui/ClionProjects/log318/config.yml";
+string ConfigFileName = "/home/wenghui/ClionProjects/Logcpp/src/conf/config.yml";
 
 
 void ParseFlags(int argc,const char** args){
@@ -167,7 +166,6 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
     }
 
 
-
     // 周期为monthly，获取文件夹下所有日志文件名并从大到小排序, 保留本月的滚动日志文件最多5个
     if (strcasecmp(pConfig->rotation_period.c_str(), "monthly") == 0){
         int nowMonth = dt.GetMonth();
@@ -298,12 +296,17 @@ int main(int argc, const char** args) {
         return -1;
     }
     asl::asl_log_release();
-    for(int i = 0; i < 200000; i++){
-        asl::asl_log_debug("service stopping ...");
+//    for(int i = 0; i < 200000; i++){
+//        asl::asl_log_debug("service stopping ...");
+//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+//
+//    }
+    while(1){
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-
     }
     asl::asl_log_debug("service stopping ...");
 

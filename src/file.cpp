@@ -11,6 +11,7 @@
 #include <vector>
 #include <algorithm>
 #include <cstdio>
+#include "log.h"
 
 using namespace std;
 #ifdef WINDOWS
@@ -431,6 +432,221 @@ namespace ASL_NAMESPACE {
     void FileStatus::CompressionFile(char* path) {
         //todo
 
+    }
+
+    void FileStatus::RotationFileHandle(asl_log_output_t* output, int lognum, vector<string> sortFile) {
+
+        char logFileOne[1024];
+        char logFileTwo[1024];
+        char logFileThree[1024];
+        char logFileFour[1024];
+        char logFileFive[1024];
+
+        char logOneSour[1024];
+        char logTwoSour[1024];
+        char logThreeSour[1024];
+        char logFourSour[1024];
+        char logFiveSour[1024];
+
+
+#ifdef WIN32
+        int i = 0;
+
+#endif
+
+#ifdef linux
+
+        switch (output->rotation_count) {
+
+            case 5:
+                if (6 == lognum) {
+                    char filePath[1024];
+                    sprintf(filePath, "%s/%s", output->path, sortFile[0].c_str());
+                    File::RemoveFile(filePath);
+
+                    sprintf(logFiveSour, "%s/%s", output->path, sortFile[1].c_str());
+                    sprintf(logFileFive, "%s/%s", output->path, sortFile[1].c_str());
+                    int lenFive = (int) strlen(logFileFive);
+
+//
+//                    if((strcasecmp(output->compression, "yes") == 0){
+//                        logFileFive[lenFive -5] = '5';
+//
+//                    }else{
+//                        logFileFive[lenFive -1] = '5';
+//                    }
+                    logFileFive[lenFive - 1] = '5';
+
+                    FileStatus::CopyFile(logFileFive, logFiveSour);
+
+
+                    sprintf(logFourSour, "%s/%s", output->path, sortFile[2].c_str());
+                    sprintf(logFileFour, "%s/%s", output->path, sortFile[2].c_str());
+                    int lenFour = (int) strlen(logFileFour);
+                    logFileFour[lenFour - 1] = '4';
+                    FileStatus::CopyFile(logFileFour, logFourSour);
+
+
+                    sprintf(logThreeSour, "%s/%s", output->path, sortFile[3].c_str());
+                    sprintf(logFileThree, "%s/%s", output->path, sortFile[3].c_str());
+                    int lenThree = (int) strlen(logFileThree);
+                    logFileThree[lenThree - 1] = '3';
+                    FileStatus::CopyFile(logFileThree, logThreeSour);
+
+                    sprintf(logTwoSour, "%s/%s", output->path, sortFile[4].c_str());
+                    sprintf(logFileTwo, "%s/%s", output->path, sortFile[4].c_str());
+                    int lenTwo = (int) strlen(logFileTwo);
+                    logFileTwo[lenTwo - 1] = '2';
+                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[5].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[5].c_str());
+                    int lenOne = (int) strlen(logFileOne);
+                    logFileOne[lenOne] = '.';
+                    logFileOne[lenOne + 1] = '1';
+                    logFileOne[lenOne + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+
+                }
+            case 4:
+                if (5 == lognum) {
+
+                    sprintf(logFiveSour, "%s/%s", output->path, sortFile[0].c_str());
+                    sprintf(logFileFive, "%s/%s", output->path, sortFile[0].c_str());
+                    if (4 != output->rotation_count) {
+                        int lenFive = (int) strlen(logFileFive);
+                        logFileFive[lenFive - 1] = '5';
+                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                    } else {
+                        File::RemoveFile(logFiveSour);
+                    }
+
+
+                    sprintf(logFourSour, "%s/%s", output->path, sortFile[1].c_str());
+                    sprintf(logFileFour, "%s/%s", output->path, sortFile[1].c_str());
+                    int lenFour = (int) strlen(logFileFour);
+                    logFileFour[lenFour - 1] = '4';
+                    FileStatus::CopyFile(logFileFour, logFourSour);
+
+                    sprintf(logThreeSour, "%s/%s", output->path, sortFile[2].c_str());
+                    sprintf(logFileThree, "%s/%s", output->path, sortFile[2].c_str());
+                    int lenThree = (int) strlen(logFileThree);
+                    logFileThree[lenThree - 1] = '3';
+                    FileStatus::CopyFile(logFileThree, logThreeSour);
+
+                    sprintf(logTwoSour, "%s/%s", output->path, sortFile[3].c_str());
+                    sprintf(logFileTwo, "%s/%s", output->path, sortFile[3].c_str());
+                    int lenTwo = (int) strlen(logFileTwo);
+                    logFileTwo[lenTwo - 1] = '2';
+                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[4].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[4].c_str());
+                    int lenOne = (int) strlen(logFileOne);
+                    logFileOne[lenOne] = '.';
+                    logFileOne[lenOne + 1] = '1';
+                    logFileOne[lenOne + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+                }
+            case 3:
+                if (4 == lognum) {
+
+                    sprintf(logFourSour, "%s/%s", output->path, sortFile[0].c_str());
+                    sprintf(logFileFour, "%s/%s", output->path, sortFile[0].c_str());
+
+                    if (3 != output->rotation_count) {
+                        int lenFive = (int) strlen(logFileFour);
+                        logFileFour[lenFive - 1] = '4';
+                        FileStatus::CopyFile(logFileFour, logFourSour);
+                    } else {
+                        File::RemoveFile(logFourSour);
+                    }
+
+                    sprintf(logThreeSour, "%s/%s", output->path, sortFile[1].c_str());
+                    sprintf(logFileThree, "%s/%s", output->path, sortFile[1].c_str());
+                    int lenFour = (int) strlen(logFileThree);
+                    logFileThree[lenFour - 1] = '3';
+                    FileStatus::CopyFile(logFileThree, logThreeSour);
+
+                    sprintf(logTwoSour, "%s/%s", output->path, sortFile[2].c_str());
+                    sprintf(logFileTwo, "%s/%s", output->path, sortFile[2].c_str());
+                    int lenThree = (int) strlen(logFileTwo);
+                    logFileTwo[lenThree - 1] = '2';
+                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[3].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[3].c_str());
+                    int lenTwo = (int) strlen(logFileOne);
+                    logFileOne[lenTwo] = '.';
+                    logFileOne[lenTwo + 1] = '1';
+                    logFileOne[lenTwo + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+
+                }
+            case 2:
+                if (3 == lognum) {
+
+                    sprintf(logThreeSour, "%s/%s", output->path, sortFile[0].c_str());
+                    sprintf(logFileThree, "%s/%s", output->path, sortFile[0].c_str());
+                    if (2 != output->rotation_count) {
+                        int lenFive = (int) strlen(logFileThree);
+                        logFileThree[lenFive - 1] = '3';
+                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                    } else {
+                        File::RemoveFile(logThreeSour);
+                    }
+
+
+                    sprintf(logTwoSour, "%s/%s", output->path, sortFile[1].c_str());
+                    sprintf(logFileTwo, "%s/%s", output->path, sortFile[1].c_str());
+                    int lenFour = (int) strlen(logFileTwo);
+                    logFileTwo[lenFour - 1] = '2';
+                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[2].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[2].c_str());
+                    int lenThree = (int) strlen(logFileOne);
+                    logFileOne[lenThree] = '.';
+                    logFileOne[lenThree + 1] = '1';
+                    logFileOne[lenThree + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+
+                }
+            case 1:
+                if (2 == lognum) {
+                    sprintf(logTwoSour, "%s/%s", output->path, sortFile[0].c_str());
+                    sprintf(logFileTwo, "%s/%s", output->path, sortFile[0].c_str());
+
+                    if (1 != output->rotation_count) {
+                        int lenFive = (int) strlen(logFileTwo);
+                        logFileTwo[lenFive - 1] = '2';
+                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                    } else {
+                        File::RemoveFile(logTwoSour);
+                    }
+
+
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[1].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[1].c_str());
+                    int lenFour = (int) strlen(logFileTwo);
+                    logFileOne[lenFour] = '.';
+                    logFileOne[lenFour + 1] = '1';
+                    logFileOne[lenFour + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+                }
+            case 0:
+                if (1 == lognum) {
+                    sprintf(logOneSour, "%s/%s", output->path, sortFile[0].c_str());
+                    sprintf(logFileOne, "%s/%s", output->path, sortFile[0].c_str());
+                    int lenOne = (int) strlen(logFileOne);
+                    logFileOne[lenOne] = '.';
+                    logFileOne[lenOne + 1] = '1';
+                    logFileOne[lenOne + 2] = '\0';
+                    FileStatus::CopyFile(logFileOne, logOneSour);
+                }
+        }
+#endif
+        File::RemoveFile(logOneSour);
     }
 
 
