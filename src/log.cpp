@@ -193,26 +193,93 @@ namespace ASL_NAMESPACE {
                     bool fileStatusThree = File::Access(logFileThree);
                     bool fileStatusTwo = File::Access(logFileTwo);
                     bool fileStatusOne = File::Access(logFileOne);
+                    bool fileAcPath = File::Access(acPath);
 
-                    if (fileStatusFour) {
-                        FileStatus::CopyFile(logFileFour, logFileFive);
-                        FileStatus::CopyFile(logFileThree, logFileFour);
-                        FileStatus::CopyFile(logFileTwo, logFileThree);
-                        FileStatus::CopyFile(logFileOne, logFileTwo);
-                        FileStatus::CopyFile(acPath, logFileOne);
-                    } else if (fileStatusThree) {
-                        FileStatus::CopyFile(logFileThree, logFileFour);
-                        FileStatus::CopyFile(logFileTwo, logFileThree);
-                        FileStatus::CopyFile(logFileOne, logFileTwo);
-                        FileStatus::CopyFile(acPath, logFileOne);
-                    } else if (fileStatusTwo) {
-                        FileStatus::CopyFile(logFileTwo, logFileThree);
-                        FileStatus::CopyFile(logFileOne, logFileTwo);
-                        FileStatus::CopyFile(acPath, logFileOne);
-                    } else if (fileStatusOne) {
-                        FileStatus::CopyFile(logFileOne, logFileTwo);
-                        FileStatus::CopyFile(acPath, logFileOne);
+//                    switch(output->rotation_count){
+//                        case 5: if (fileStatusFour) {
+//                                FileStatus::CopyFile(logFileFive, logFileFour);
+//                                FileStatus::CopyFile(logFileFour, logFileThree);
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusThree) {
+//                                FileStatus::CopyFile(logFileFour, logFileThree);
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusTwo) {
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusOne) {
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }else {
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }
+//                            break;
+//
+//                        case 4: if (fileStatusThree) {
+//                                FileStatus::CopyFile(logFileFour, logFileThree);
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusTwo) {
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusOne) {
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }else {
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }
+//                            break;
+//
+//                        case 3: if (fileStatusTwo) {
+//                                FileStatus::CopyFile(logFileThree, logFileTwo);
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            } else if (fileStatusOne) {
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }else {
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }
+//                            break;
+//
+//                        case 2: if (fileStatusOne) {
+//                                FileStatus::CopyFile(logFileTwo, logFileOne);
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }else {
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }
+//                            break;
+//                        case 1: if (fileAcPath) {
+//                                FileStatus::CopyFile(logFileOne, acPath);
+//                            }
+//                            break;
+//                    }
+
+                    switch(output->rotation_count){
+                        case 5:
+                            if (fileStatusFour) {
+                                FileStatus::CopyFile(logFileFive, logFileFour);
+                            }
+                        case 4:
+                            if (fileStatusThree) {
+                                FileStatus::CopyFile(logFileFour, logFileThree);
+                            }
+                        case 3: if (fileStatusTwo) {
+                                FileStatus::CopyFile(logFileThree, logFileTwo);
+                            }
+                        case 2:if (fileStatusOne) {
+                                FileStatus::CopyFile(logFileTwo, logFileOne);
+                            }
+                        case 1:
+                                FileStatus::CopyFile(logFileOne, acPath);
                     }
+
                     File::RemoveFile(acPath);
                     sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                             dt.GetDay());
@@ -273,7 +340,7 @@ namespace ASL_NAMESPACE {
 
                 //todo 重新排序，保证该周文件从最新到最老排序
                 int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
-                int num = 0;
+                int num = 0; //分割点个数
                 vector<string> sortFile;
 
                 for(int i = 1; i < weekLogNum; i ++){
@@ -286,63 +353,69 @@ namespace ASL_NAMESPACE {
                 }
 
 
-                if(0 == num) {
-                    for(int j = 0; j < weekLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(1 == num) {
-                    for(int j = numBreakLog[0]; j < weekLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(2 == num) {
-                    for(int j = numBreakLog[1]; j < weekLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
+                switch(num) {
+                    case 0:
+                        for(int j = 0; j < weekLogNum; j++) {
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 1:
+                        for(int j = numBreakLog[0]; j < weekLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 2 :
+                        for(int j = numBreakLog[1]; j < weekLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
 
-                }else if(3 == num) {
-                    for(int j = numBreakLog[2]; j < weekLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(4 == num) {
-                    for(int j = numBreakLog[3]; j < weekLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(5 == num) {
-                    for(int j = 5; j >=0; j--){
-                        sortFile.push_back(allFiles[j]);
-                    }
+                    case 3 :
+                        for(int j = numBreakLog[2]; j < weekLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 4 :
+                        for(int j = numBreakLog[3]; j < weekLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 5 :
+                        for(int j = 5; j >=0; j--){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
                 }
-
 
 
                 sprintf(acPath, "%s/%s", output->path, sortFile[weekLogNum-1].c_str());
@@ -356,147 +429,193 @@ namespace ASL_NAMESPACE {
                     char logThreeSour[1024];
                     char logFourSour[1024];
                     char logFiveSour[1024];
-                    if (6 == weekLogNum) {
 
-                        char filePath[1024];
-                        sprintf(filePath, "%s/%s", output->path, sortFile[0].c_str());
-                        File::RemoveFile(filePath);
+                    switch (output->rotation_count){
+                        case 5:
+                            if (6 == weekLogNum) {
 
-                        sprintf(logFiveSour, "%s/%s", output->path, sortFile[1].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path, sortFile[1].c_str());
-                        int lenFive = (int) strlen(logFileFive);
-                        logFileFive[lenFive - 1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                                char filePath[1024];
+                                sprintf(filePath, "%s/%s", output->path, sortFile[0].c_str());
+                                File::RemoveFile(filePath);
 
-
-                        sprintf(logFourSour, "%s/%s", output->path, sortFile[2].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path, sortFile[2].c_str());
-                        int lenFour = (int) strlen(logFileFour);
-                        logFileFour[lenFour - 1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logFiveSour, "%s/%s", output->path, sortFile[1].c_str());
+                                sprintf(logFileFive, "%s/%s", output->path, sortFile[1].c_str());
+                                int lenFive = (int) strlen(logFileFive);
+                                logFileFive[lenFive - 1] = '5';
+                                FileStatus::CopyFile(logFileFive, logFiveSour);
 
 
-                        sprintf(logThreeSour, "%s/%s", output->path, sortFile[3].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path, sortFile[3].c_str());
-                        int lenThree = (int) strlen(logFileThree);
-                        logFileThree[lenThree - 1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logFourSour, "%s/%s", output->path, sortFile[2].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path, sortFile[2].c_str());
+                                int lenFour = (int) strlen(logFileFour);
+                                logFileFour[lenFour - 1] = '4';
+                                FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path, sortFile[4].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path, sortFile[4].c_str());
-                        int lenTwo = (int) strlen(logFileTwo);
-                        logFileTwo[lenTwo - 1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[5].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[5].c_str());
-                        int lenOne = (int) strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logThreeSour, "%s/%s", output->path, sortFile[3].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path, sortFile[3].c_str());
+                                int lenThree = (int) strlen(logFileThree);
+                                logFileThree[lenThree - 1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                    } else if (5 == weekLogNum) {
+                                sprintf(logTwoSour, "%s/%s", output->path, sortFile[4].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path, sortFile[4].c_str());
+                                int lenTwo = (int) strlen(logFileTwo);
+                                logFileTwo[lenTwo - 1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logFiveSour, "%s/%s", output->path, sortFile[0].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path, sortFile[0].c_str());
-                        int lenFive = (int) strlen(logFileFive);
-                        logFileFive[lenFive - 1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[5].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[5].c_str());
+                                int lenOne = (int) strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
 
-                        sprintf(logFourSour, "%s/%s", output->path, sortFile[1].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path, sortFile[1].c_str());
-                        int lenFour = (int) strlen(logFileFour);
-                        logFileFour[lenFour - 1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                            }
+                        case 4:
+                            if (5 == weekLogNum) {
+                                sprintf(logFiveSour, "%s/%s", output->path, sortFile[0].c_str());
+                                sprintf(logFileFive, "%s/%s", output->path, sortFile[0].c_str());
 
-                        sprintf(logThreeSour, "%s/%s", output->path, sortFile[2].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path, sortFile[2].c_str());
-                        int lenThree = (int) strlen(logFileThree);
-                        logFileThree[lenThree - 1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                if(4 != output->rotation_count){
 
-                        sprintf(logTwoSour, "%s/%s", output->path, sortFile[3].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path, sortFile[3].c_str());
-                        int lenTwo = (int) strlen(logFileTwo);
-                        logFileTwo[lenTwo - 1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                    int lenFive = (int) strlen(logFileFive);
+                                    logFileFive[lenFive - 1] = '5';
+                                    FileStatus::CopyFile(logFileFive, logFiveSour);
+                                }else{
+                                    File::RemoveFile(logFiveSour);
+                                }
 
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[4].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[4].c_str());
-                        int lenOne = (int) strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    } else if (4 == weekLogNum) {
+                                sprintf(logFourSour, "%s/%s", output->path, sortFile[1].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path, sortFile[1].c_str());
+                                int lenFour = (int) strlen(logFileFour);
+                                logFileFour[lenFour - 1] = '4';
+                                FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logFourSour, "%s/%s", output->path, sortFile[0].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path, sortFile[0].c_str());
-                        int lenFive = (int) strlen(logFileFour);
-                        logFileFour[lenFive - 1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logThreeSour, "%s/%s", output->path, sortFile[2].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path, sortFile[2].c_str());
+                                int lenThree = (int) strlen(logFileThree);
+                                logFileThree[lenThree - 1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                        sprintf(logThreeSour, "%s/%s", output->path, sortFile[1].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path, sortFile[1].c_str());
-                        int lenFour = (int) strlen(logFileThree);
-                        logFileThree[lenFour - 1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logTwoSour, "%s/%s", output->path, sortFile[3].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path, sortFile[3].c_str());
+                                int lenTwo = (int) strlen(logFileTwo);
+                                logFileTwo[lenTwo - 1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path, sortFile[2].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path, sortFile[2].c_str());
-                        int lenThree = (int) strlen(logFileTwo);
-                        logFileTwo[lenThree - 1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[4].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[4].c_str());
+                                int lenOne = (int) strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 3:
+                            if (4 == weekLogNum) {
 
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[3].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[3].c_str());
-                        int lenTwo = (int) strlen(logFileOne);
-                        logFileOne[lenTwo] = '.';
-                        logFileOne[lenTwo +1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logFourSour, "%s/%s", output->path, sortFile[0].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path, sortFile[0].c_str());
 
-                    } else if (3 == weekLogNum) {
+                                if(3 != output->rotation_count){
+                                    int lenFive = (int) strlen(logFileFour);
+                                    logFileFour[lenFive - 1] = '4';
+                                    FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logThreeSour, "%s/%s", output->path, sortFile[0].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path, sortFile[0].c_str());
-                        int lenFive = (int) strlen(logFileThree);
-                        logFileThree[lenFive - 1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                }else {
+                                    File::RemoveFile(logFourSour);
+                                }
 
-                        sprintf(logTwoSour, "%s/%s", output->path, sortFile[1].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path, sortFile[1].c_str());
-                        int lenFour = (int) strlen(logFileTwo);
-                        logFileTwo[lenFour - 1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[2].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[2].c_str());
-                        int lenThree = (int) strlen(logFileOne);
-                        logFileOne[lenThree] = '.';
-                        logFileOne[lenThree + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logThreeSour, "%s/%s", output->path, sortFile[1].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path, sortFile[1].c_str());
+                                int lenFour = (int) strlen(logFileThree);
+                                logFileThree[lenFour - 1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                    } else if (2 == weekLogNum) {
-                        sprintf(logTwoSour, "%s/%s", output->path, sortFile[0].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path, sortFile[0].c_str());
-                        int lenFive = (int) strlen(logFileTwo);
-                        logFileTwo[lenFive - 1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logTwoSour, "%s/%s", output->path, sortFile[2].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path, sortFile[2].c_str());
+                                int lenThree = (int) strlen(logFileTwo);
+                                logFileTwo[lenThree - 1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[1].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[1].c_str());
-                        int lenFour = (int) strlen(logFileTwo);
-                        logFileOne[lenFour] = '.';
-                        logFileOne[lenFour + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    } else if (1 == weekLogNum) {
-                        sprintf(logOneSour, "%s/%s", output->path, sortFile[0].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path, sortFile[0].c_str());
-                        int lenOne = (int) strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne +1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[3].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[3].c_str());
+                                int lenTwo = (int) strlen(logFileOne);
+                                logFileOne[lenTwo] = '.';
+                                logFileOne[lenTwo +1] = '1';
+                                logFileOne[lenTwo +2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+
+                            }
+                        case 2:
+                            if (3 == weekLogNum) {
+
+                                sprintf(logThreeSour, "%s/%s", output->path, sortFile[0].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path, sortFile[0].c_str());
+                                if(2 != output->rotation_count){
+                                    int lenFive = (int) strlen(logFileThree);
+                                    logFileThree[lenFive - 1] = '3';
+                                    FileStatus::CopyFile(logFileThree, logThreeSour);
+                                }else {
+                                    File::RemoveFile(logThreeSour);
+                                }
+
+
+                                sprintf(logTwoSour, "%s/%s", output->path, sortFile[1].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path, sortFile[1].c_str());
+                                int lenFour = (int) strlen(logFileTwo);
+                                logFileTwo[lenFour - 1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[2].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[2].c_str());
+                                int lenThree = (int) strlen(logFileOne);
+                                logFileOne[lenThree] = '.';
+                                logFileOne[lenThree + 1] = '1';
+                                logFileOne[lenThree + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+
+                            }
+                        case 1:
+                            if (2 == weekLogNum) {
+
+                                sprintf(logTwoSour, "%s/%s", output->path, sortFile[0].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path, sortFile[0].c_str());
+                                if(1 != output->rotation_count){
+                                    int lenFive = (int) strlen(logFileTwo);
+                                    logFileTwo[lenFive - 1] = '2';
+                                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                                }else {
+                                    File::RemoveFile(logTwoSour);
+                                }
+
+
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[1].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[1].c_str());
+                                int lenFour = (int) strlen(logFileTwo);
+                                logFileOne[lenFour] = '.';
+                                logFileOne[lenFour + 1] = '1';
+                                logFileOne[lenFour + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 0:
+                            if (1 == weekLogNum) {
+                                sprintf(logOneSour, "%s/%s", output->path, sortFile[0].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path, sortFile[0].c_str());
+                                int lenOne = (int) strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne +1] = '1';
+                                logFileOne[lenOne +2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+
 
                     }
+
 
                     File::RemoveFile(logOneSour);
 
@@ -524,12 +643,12 @@ namespace ASL_NAMESPACE {
 
             int nowMonth = dt.GetMonth();
             int monthLogNum = 0;
-            string nowMonthStr = to_string(nowMonth);
+            //string nowMonthStr = to_string(nowMonth);
             vector<string> allFiles;
             allFiles = asl::FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
                 vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "-");
-                if(nowMonthStr == ret[1]){
+                if(nowMonth == atoi(ret[1].c_str())){
                     monthLogNum++;
                 }else{
                     break;
@@ -552,62 +671,68 @@ namespace ASL_NAMESPACE {
                     }
                 }
 
+                switch(num) {
+                    case 0:
+                        for(int j = 0; j < monthLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 1:
+                        for(int j = numBreakLog[0]; j < monthLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 2:
+                        for(int j = numBreakLog[1]; j < monthLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
 
-                if(0 == num) {
-                    for(int j = 0; j < monthLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(1 == num) {
-                    for(int j = numBreakLog[0]; j < monthLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(2 == num) {
-                    for(int j = numBreakLog[1]; j < monthLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-
-                }else if(3 == num) {
-                    for(int j = numBreakLog[2]; j < monthLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(4 == num) {
-                    for(int j = numBreakLog[3]; j < monthLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(5 == num) {
-                    for(int j = 5; j >=0; j--){
-                        sortFile.push_back(allFiles[j]);
-                    }
+                    case 3:
+                        for(int j = numBreakLog[2]; j < monthLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 4:
+                        for(int j = numBreakLog[3]; j < monthLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 5:
+                        for(int j = 5; j >=0; j--){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
                 }
 
 
@@ -622,144 +747,189 @@ namespace ASL_NAMESPACE {
                 size_t fileSizeMB = fileSizeByte / (1024 * 1024);
 
                 if (fileSizeMB >= output->rotation_size) {
-                    if (6 == monthLogNum){
-                        char filePath[1024];
-                        sprintf(filePath, "%s/%s", output->path,  sortFile[0].c_str());
-                        File::RemoveFile(filePath);
 
-                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFive = (int)strlen(logFileFive);
-                        logFileFive[lenFive -1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                    switch (output->rotation_count){
 
+                        case 5:
+                            if (6 == monthLogNum){
+                                char filePath[1024];
+                                sprintf(filePath, "%s/%s", output->path,  sortFile[0].c_str());
+                                File::RemoveFile(filePath);
 
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenFour = (int)strlen(logFileFour);
-                        logFileFour[lenFour -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logFiveSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileFive, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFive = (int)strlen(logFileFive);
+                                logFileFive[lenFive -1] = '5';
+                                FileStatus::CopyFile(logFileFive, logFiveSour);
 
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenThree = (int)strlen(logFileThree);
-                        logFileThree[lenThree -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logFourSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenFour = (int)strlen(logFileFour);
+                                logFileFour[lenFour -1] = '4';
+                                FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[4].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[4].c_str());
-                        int lenTwo = (int)strlen(logFileTwo);
-                        logFileTwo[lenTwo -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[5].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[5].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[3].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[3].c_str());
+                                int lenThree = (int)strlen(logFileThree);
+                                logFileThree[lenThree -1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                    }else if(5 == monthLogNum){
-                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileFive);
-                        logFileFive[lenFive -1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[4].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[4].c_str());
+                                int lenTwo = (int)strlen(logFileTwo);
+                                logFileTwo[lenTwo -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileFour);
-                        logFileFour[lenFour -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[5].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[5].c_str());
+                                int lenOne = (int)strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileThree);
-                        logFileThree[lenThree -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                            }
+                        case 4:
+                            if(5 == monthLogNum){
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenTwo = (int)strlen(logFileTwo);
-                        logFileTwo[lenTwo -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logFiveSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileFive, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(4 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileFive);
+                                    logFileFive[lenFive -1] = '5';
+                                    FileStatus::CopyFile(logFileFive, logFiveSour);
+                                }else{
+                                    File::RemoveFile(logFiveSour);
+                                }
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[4].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[4].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    }else if(4 == monthLogNum){
 
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileFour);
-                        logFileFour[lenFive -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logFourSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileFour);
+                                logFileFour[lenFour -1] = '4';
+                                FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileThree);
-                        logFileThree[lenFour -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileThree);
+                                logFileThree[lenThree -1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileTwo);
-                        logFileTwo[lenThree -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[3].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[3].c_str());
+                                int lenTwo = (int)strlen(logFileTwo);
+                                logFileTwo[lenTwo -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenTwo = (int)strlen(logFileOne);
-                        logFileOne[lenTwo] = '.';
-                        logFileOne[lenTwo + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[4].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[4].c_str());
+                                int lenOne = (int)strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 3:
+                            if(4 == monthLogNum){
 
-                    }else if(3 == monthLogNum){
+                                sprintf(logFourSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path,  sortFile[0].c_str());
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileThree);
-                        logFileThree[lenFive -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                if(3 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileFour);
+                                    logFileFour[lenFive -1] = '4';
+                                    FileStatus::CopyFile(logFileFour, logFourSour);
+                                }else{
+                                    File::RemoveFile(logFourSour);
+                                }
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileTwo);
-                        logFileTwo[lenFour -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileThree);
+                                logFileThree[lenFour -1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileOne);
-                        logFileOne[lenThree] = '.';
-                        logFileOne[lenThree + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileTwo);
+                                logFileTwo[lenThree -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                    }else if(2 == monthLogNum){
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileTwo);
-                        logFileTwo[lenFive -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[3].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[3].c_str());
+                                int lenTwo = (int)strlen(logFileOne);
+                                logFileOne[lenTwo] = '.';
+                                logFileOne[lenTwo + 1] = '1';
+                                logFileOne[lenTwo + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileTwo);
-                        logFileOne[lenFour] = '.';
-                        logFileOne[lenFour + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    }else if(1 == monthLogNum){
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 2:
+                            if(3 == monthLogNum){
+
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(2 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileThree);
+                                    logFileThree[lenFive -1] = '3';
+                                    FileStatus::CopyFile(logFileThree, logThreeSour);
+                                }else{
+                                    File::RemoveFile(logThreeSour);
+                                }
+
+
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileTwo);
+                                logFileTwo[lenFour -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileOne);
+                                logFileOne[lenThree] = '.';
+                                logFileOne[lenThree + 1] = '1';
+                                logFileOne[lenThree + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+
+                            }
+                        case 1:
+                            if(2 == monthLogNum){
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[0].c_str());
+
+                                if(1 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileTwo);
+                                    logFileTwo[lenFive -1] = '2';
+                                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                }else{
+                                    File::RemoveFile(logTwoSour);
+                                }
+
+
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileTwo);
+                                logFileOne[lenFour] = '.';
+                                logFileOne[lenFour + 1] = '1';
+                                logFileOne[lenFour + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 0:
+                            if(1 == monthLogNum){
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[0].c_str());
+                                int lenOne = (int)strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+
                     }
+
                     File::RemoveFile(logOneSour);
                     sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                             dt.GetDay());
@@ -783,13 +953,13 @@ namespace ASL_NAMESPACE {
             int nowYear =  dt.GetYear();
             //todo 遍历同一年log文件个数，大于0则取log结尾的文件判断大小
             int yearLogNum = 0;
-            string nowYearStr = to_string(nowYear);
+            //string nowYearStr = to_string(nowYear);
             vector<string> allFiles;
             allFiles = asl::FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
                 vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "_");
                 vector<string>retTwo = asl::FileStatus::FileNameSplit(ret[1].c_str(), "-");
-                if(nowYearStr == retTwo[0]){
+                if(nowYear == atoi(retTwo[0].c_str())){
                     yearLogNum++;
                 }else{
                     break;
@@ -812,63 +982,128 @@ namespace ASL_NAMESPACE {
                     }
                 }
 
+                switch (num) {
+                    case 0:
+                        for(int j = 0; j < yearLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 1:
+                        for(int j = numBreakLog[0]; j < yearLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+                    case 2:
+                        for(int j = numBreakLog[1]; j < yearLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
 
-                if(0 == num) {
-                    for(int j = 0; j < yearLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(1 == num) {
-                    for(int j = numBreakLog[0]; j < yearLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(2 == num) {
-                    for(int j = numBreakLog[1]; j < yearLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
+                    case 3:
+                        for(int j = numBreakLog[2]; j < yearLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
 
-                }else if(3 == num) {
-                    for(int j = numBreakLog[2]; j < yearLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(4 == num) {
-                    for(int j = numBreakLog[3]; j < yearLogNum; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                    for(int j = 0; j < numBreakLog[0]; j++){
-                        sortFile.push_back(allFiles[j]);
-                    }
-                }else if(5 == num) {
-                    for(int j = 5; j >=0; j--){
-                        sortFile.push_back(allFiles[j]);
-                    }
+                    case 4:
+                        for(int j = numBreakLog[3]; j < yearLogNum; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        for(int j = 0; j < numBreakLog[0]; j++){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
+
+                    case 5:
+                        for(int j = 5; j >=0; j--){
+                            sortFile.push_back(allFiles[j]);
+                        }
+                        break;
                 }
+
+//                if(0 == num) {
+//                    for(int j = 0; j < yearLogNum; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                }else if(1 == num) {
+//                    for(int j = numBreakLog[0]; j < yearLogNum; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = 0; j < numBreakLog[0]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                }else if(2 == num) {
+//                    for(int j = numBreakLog[1]; j < yearLogNum; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = 0; j < numBreakLog[0]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//
+//                }else if(3 == num) {
+//                    for(int j = numBreakLog[2]; j < yearLogNum; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = 0; j < numBreakLog[0]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                }else if(4 == num) {
+//                    for(int j = numBreakLog[3]; j < yearLogNum; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                    for(int j = 0; j < numBreakLog[0]; j++){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                }else if(5 == num) {
+//                    for(int j = 5; j >=0; j--){
+//                        sortFile.push_back(allFiles[j]);
+//                    }
+//                }
 
                 char logOneSour[1024];
                 char logTwoSour[1024];
@@ -881,145 +1116,329 @@ namespace ASL_NAMESPACE {
                 size_t fileSizeMB = fileSizeByte / (1024 * 1024);
 
                 if (fileSizeMB >= output->rotation_size) {
-                    if (6 == yearLogNum){
-                        char filePath[1024];
-                        sprintf(filePath, "%s/%s", output->path,  sortFile[0].c_str());
-                        File::RemoveFile(filePath);
+                    switch(output->rotation_count){
+                        case 5:
+                        if (6 == yearLogNum){
+                            char filePath[1024];
+                            sprintf(filePath, "%s/%s", output->path,  sortFile[0].c_str());
+                            File::RemoveFile(filePath);
 
-                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFive = (int)strlen(logFileFive);
-                        logFileFive[lenFive -1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
-
-
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenFour = (int)strlen(logFileFour);
-                        logFileFour[lenFour -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                            sprintf(logFiveSour, "%s/%s", output->path,  sortFile[1].c_str());
+                            sprintf(logFileFive, "%s/%s", output->path,  sortFile[1].c_str());
+                            int lenFive = (int)strlen(logFileFive);
+                            logFileFive[lenFive -1] = '5';
+                            FileStatus::CopyFile(logFileFive, logFiveSour);
 
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenThree = (int)strlen(logFileThree);
-                        logFileThree[lenThree -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                            sprintf(logFourSour, "%s/%s", output->path,  sortFile[2].c_str());
+                            sprintf(logFileFour, "%s/%s", output->path,  sortFile[2].c_str());
+                            int lenFour = (int)strlen(logFileFour);
+                            logFileFour[lenFour -1] = '4';
+                            FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[4].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[4].c_str());
-                        int lenTwo = (int)strlen(logFileTwo);
-                        logFileTwo[lenTwo -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[5].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[5].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                            sprintf(logThreeSour, "%s/%s", output->path,  sortFile[3].c_str());
+                            sprintf(logFileThree, "%s/%s", output->path,  sortFile[3].c_str());
+                            int lenThree = (int)strlen(logFileThree);
+                            logFileThree[lenThree -1] = '3';
+                            FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                    }else if(5 == yearLogNum){
+                            sprintf(logTwoSour, "%s/%s", output->path,  sortFile[4].c_str());
+                            sprintf(logFileTwo, "%s/%s", output->path,  sortFile[4].c_str());
+                            int lenTwo = (int)strlen(logFileTwo);
+                            logFileTwo[lenTwo -1] = '2';
+                            FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileFive);
-                        logFileFive[lenFive -1] = '5';
-                        FileStatus::CopyFile(logFileFive, logFiveSour);
+                            sprintf(logOneSour, "%s/%s", output->path,  sortFile[5].c_str());
+                            sprintf(logFileOne, "%s/%s", output->path,  sortFile[5].c_str());
+                            int lenOne = (int)strlen(logFileOne);
+                            logFileOne[lenOne] = '.';
+                            logFileOne[lenOne + 1] = '1';
+                            logFileOne[lenOne + 2] = '\0';
+                            FileStatus::CopyFile(logFileOne, logOneSour);
 
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileFour);
-                        logFileFour[lenFour -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                        }
+                        case 4:
+                            if(5 == yearLogNum){
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileThree);
-                        logFileThree[lenThree -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logFiveSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileFive, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(4 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileFive);
+                                    logFileFive[lenFive -1] = '5';
+                                    FileStatus::CopyFile(logFileFive, logFiveSour);
+                                }else {
+                                    File::RemoveFile(logFiveSour);
+                                }
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenTwo = (int)strlen(logFileTwo);
-                        logFileTwo[lenTwo -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[4].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[4].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    }else if(4 == yearLogNum){
+                                sprintf(logFourSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileFour);
+                                logFileFour[lenFour -1] = '4';
+                                FileStatus::CopyFile(logFileFour, logFourSour);
 
-                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileFour);
-                        logFileFour[lenFive -1] = '4';
-                        FileStatus::CopyFile(logFileFour, logFourSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileThree);
+                                logFileThree[lenThree -1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileThree);
-                        logFileThree[lenFour -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[3].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[3].c_str());
+                                int lenTwo = (int)strlen(logFileTwo);
+                                logFileTwo[lenTwo -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileTwo);
-                        logFileTwo[lenThree -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[4].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[4].c_str());
+                                int lenOne = (int)strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 3:
+                            if(4 == yearLogNum){
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[3].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[3].c_str());
-                        int lenTwo = (int)strlen(logFileOne);
-                        logFileOne[lenTwo] = '.';
-                        logFileOne[lenTwo + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logFourSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileFour, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(3 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileFour);
+                                    logFileFour[lenFive -1] = '4';
+                                    FileStatus::CopyFile(logFileFour, logFourSour);
+                                }else {
+                                    File::RemoveFile(logFourSour);
+                                }
 
-                    }else if(3 == yearLogNum){
 
-                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileThree);
-                        logFileThree[lenFive -1] = '3';
-                        FileStatus::CopyFile(logFileThree, logThreeSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileThree);
+                                logFileThree[lenFour -1] = '3';
+                                FileStatus::CopyFile(logFileThree, logThreeSour);
 
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileTwo);
-                        logFileTwo[lenFour -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileTwo);
+                                logFileTwo[lenThree -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[2].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[2].c_str());
-                        int lenThree = (int)strlen(logFileOne);
-                        logFileOne[lenThree] = '.';
-                        logFileOne[lenThree + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[3].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[3].c_str());
+                                int lenTwo = (int)strlen(logFileOne);
+                                logFileOne[lenTwo] = '.';
+                                logFileOne[lenTwo + 1] = '1';
+                                logFileOne[lenTwo + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
 
-                    }else if(2 == yearLogNum){
-                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenFive = (int)strlen(logFileTwo);
-                        logFileTwo[lenFive -1] = '2';
-                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+                            }
+                        case 2:
+                            if(3 == yearLogNum){
 
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[1].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[1].c_str());
-                        int lenFour = (int)strlen(logFileTwo);
-                        logFileOne[lenFour] = '.';
-                        logFileOne[lenFour + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
-                    }else if(1 == yearLogNum){
-                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[0].c_str());
-                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[0].c_str());
-                        int lenOne = (int)strlen(logFileOne);
-                        logFileOne[lenOne] = '.';
-                        logFileOne[lenOne + 1] = '1';
-                        FileStatus::CopyFile(logFileOne, logOneSour);
+                                sprintf(logThreeSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileThree, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(2 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileThree);
+                                    logFileThree[lenFive -1] = '3';
+                                    FileStatus::CopyFile(logFileThree, logThreeSour);
+                                }else {
+                                    File::RemoveFile(logThreeSour);
+                                }
+
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileTwo);
+                                logFileTwo[lenFour -1] = '2';
+                                FileStatus::CopyFile(logFileTwo, logTwoSour);
+
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[2].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[2].c_str());
+                                int lenThree = (int)strlen(logFileOne);
+                                logFileOne[lenThree] = '.';
+                                logFileOne[lenThree + 1] = '1';
+                                logFileOne[lenThree + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+
+                            }
+                        case 1:
+                            if(2 == yearLogNum){
+                                sprintf(logTwoSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileTwo, "%s/%s", output->path,  sortFile[0].c_str());
+                                if(2 != output->rotation_count){
+                                    int lenFive = (int)strlen(logFileTwo);
+                                    logFileTwo[lenFive -1] = '2';
+                                    FileStatus::CopyFile(logFileTwo, logTwoSour);
+                                }else {
+                                    File::RemoveFile(logTwoSour);
+                                }
+
+
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[1].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[1].c_str());
+                                int lenFour = (int)strlen(logFileTwo);
+                                logFileOne[lenFour] = '.';
+                                logFileOne[lenFour + 1] = '1';
+                                logFileOne[lenFour + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+                        case 0:
+                            if(1 == yearLogNum){
+                                sprintf(logOneSour, "%s/%s", output->path,  sortFile[0].c_str());
+                                sprintf(logFileOne, "%s/%s", output->path,  sortFile[0].c_str());
+                                int lenOne = (int)strlen(logFileOne);
+                                logFileOne[lenOne] = '.';
+                                logFileOne[lenOne + 1] = '1';
+                                logFileOne[lenOne + 2] = '\0';
+                                FileStatus::CopyFile(logFileOne, logOneSour);
+                            }
+
                     }
+//                    if (6 == yearLogNum){
+//                        char filePath[1024];
+//                        sprintf(filePath, "%s/%s", output->path,  sortFile[0].c_str());
+//                        File::RemoveFile(filePath);
+//
+//                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[1].c_str());
+//                        int lenFive = (int)strlen(logFileFive);
+//                        logFileFive[lenFive -1] = '5';
+//                        FileStatus::CopyFile(logFileFive, logFiveSour);
+//
+//
+//                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[2].c_str());
+//                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[2].c_str());
+//                        int lenFour = (int)strlen(logFileFour);
+//                        logFileFour[lenFour -1] = '4';
+//                        FileStatus::CopyFile(logFileFour, logFourSour);
+//
+//
+//                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[3].c_str());
+//                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[3].c_str());
+//                        int lenThree = (int)strlen(logFileThree);
+//                        logFileThree[lenThree -1] = '3';
+//                        FileStatus::CopyFile(logFileThree, logThreeSour);
+//
+//                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[4].c_str());
+//                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[4].c_str());
+//                        int lenTwo = (int)strlen(logFileTwo);
+//                        logFileTwo[lenTwo -1] = '2';
+//                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+//
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[5].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[5].c_str());
+//                        int lenOne = (int)strlen(logFileOne);
+//                        logFileOne[lenOne] = '.';
+//                        logFileOne[lenOne + 1] = '1';
+//                        logFileOne[lenOne + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//
+//                    }else if(5 == yearLogNum){
+//
+//                        sprintf(logFiveSour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        sprintf(logFileFive, "%s/%s", output->path,  sortFile[0].c_str());
+//                        int lenFive = (int)strlen(logFileFive);
+//                        logFileFive[lenFive -1] = '5';
+//                        FileStatus::CopyFile(logFileFive, logFiveSour);
+//
+//                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        int lenFour = (int)strlen(logFileFour);
+//                        logFileFour[lenFour -1] = '4';
+//                        FileStatus::CopyFile(logFileFour, logFourSour);
+//
+//                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[2].c_str());
+//                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[2].c_str());
+//                        int lenThree = (int)strlen(logFileThree);
+//                        logFileThree[lenThree -1] = '3';
+//                        FileStatus::CopyFile(logFileThree, logThreeSour);
+//
+//                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[3].c_str());
+//                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[3].c_str());
+//                        int lenTwo = (int)strlen(logFileTwo);
+//                        logFileTwo[lenTwo -1] = '2';
+//                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+//
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[4].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[4].c_str());
+//                        int lenOne = (int)strlen(logFileOne);
+//                        logFileOne[lenOne] = '.';
+//                        logFileOne[lenOne + 1] = '1';
+//                        logFileOne[lenOne + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//                    }else if(4 == yearLogNum){
+//
+//                        sprintf(logFourSour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        sprintf(logFileFour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        int lenFive = (int)strlen(logFileFour);
+//                        logFileFour[lenFive -1] = '4';
+//                        FileStatus::CopyFile(logFileFour, logFourSour);
+//
+//                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[1].c_str());
+//                        int lenFour = (int)strlen(logFileThree);
+//                        logFileThree[lenFour -1] = '3';
+//                        FileStatus::CopyFile(logFileThree, logThreeSour);
+//
+//                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[2].c_str());
+//                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[2].c_str());
+//                        int lenThree = (int)strlen(logFileTwo);
+//                        logFileTwo[lenThree -1] = '2';
+//                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+//
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[3].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[3].c_str());
+//                        int lenTwo = (int)strlen(logFileOne);
+//                        logFileOne[lenTwo] = '.';
+//                        logFileOne[lenTwo + 1] = '1';
+//                        logFileOne[lenTwo + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//
+//                    }else if(3 == yearLogNum){
+//
+//                        sprintf(logThreeSour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        sprintf(logFileThree, "%s/%s", output->path,  sortFile[0].c_str());
+//                        int lenFive = (int)strlen(logFileThree);
+//                        logFileThree[lenFive -1] = '3';
+//                        FileStatus::CopyFile(logFileThree, logThreeSour);
+//
+//                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[1].c_str());
+//                        int lenFour = (int)strlen(logFileTwo);
+//                        logFileTwo[lenFour -1] = '2';
+//                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+//
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[2].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[2].c_str());
+//                        int lenThree = (int)strlen(logFileOne);
+//                        logFileOne[lenThree] = '.';
+//                        logFileOne[lenThree + 1] = '1';
+//                        logFileOne[lenThree + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//
+//                    }else if(2 == yearLogNum){
+//                        sprintf(logTwoSour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        sprintf(logFileTwo, "%s/%s", output->path,  sortFile[0].c_str());
+//                        int lenFive = (int)strlen(logFileTwo);
+//                        logFileTwo[lenFive -1] = '2';
+//                        FileStatus::CopyFile(logFileTwo, logTwoSour);
+//
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[1].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[1].c_str());
+//                        int lenFour = (int)strlen(logFileTwo);
+//                        logFileOne[lenFour] = '.';
+//                        logFileOne[lenFour + 1] = '1';
+//                        logFileOne[lenFour + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//                    }else if(1 == yearLogNum){
+//                        sprintf(logOneSour, "%s/%s", output->path,  sortFile[0].c_str());
+//                        sprintf(logFileOne, "%s/%s", output->path,  sortFile[0].c_str());
+//                        int lenOne = (int)strlen(logFileOne);
+//                        logFileOne[lenOne] = '.';
+//                        logFileOne[lenOne + 1] = '1';
+//                        logFileOne[lenOne + 2] = '\0';
+//                        FileStatus::CopyFile(logFileOne, logOneSour);
+//                    }
                     File::RemoveFile(logOneSour);
                     sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                             dt.GetDay());

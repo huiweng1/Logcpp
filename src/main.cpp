@@ -84,7 +84,10 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
     asl_log_config(opts, cnt);
 
     asl::Datetime dt = asl::Datetime::GetLocalTime();
-    //todo 周期为weekly，保留本周的滚动日志文件最多5个
+
+
+    // 周期为weekly，保留本周的滚动日志文件最多5个
+    int nouTotalLog = pConfig->rotation_count + 1;
     if (strcasecmp(pConfig->rotation_period.c_str(), "weekly") == 0){
         int weekLogNum = 0;
         int acLogNum = 0;
@@ -118,14 +121,16 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
                 break;
             }
         }
-        if (weekLogNum > 6){
-            for(int i = 6; i < weekLogNum; i++){
+
+
+        if (weekLogNum > nouTotalLog){
+            for(int i = nouTotalLog; i < weekLogNum; i++){
                 char outLogPath[1024];
                 sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[i].c_str());
                 asl::File::RemoveFile(outLogPath);
             }
 
-            for(int j = 0; j < 6; j++){
+            for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retThree = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
 
@@ -163,31 +168,31 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
 
 
 
-    //todo 周期为monthly，获取文件夹下所有日志文件名并从大到小排序, 保留本月的滚动日志文件最多5个
+    // 周期为monthly，获取文件夹下所有日志文件名并从大到小排序, 保留本月的滚动日志文件最多5个
     if (strcasecmp(pConfig->rotation_period.c_str(), "monthly") == 0){
         int nowMonth = dt.GetMonth();
         int monthLogNum = 0;
         int acLogNum = 0;
-        string nowMonthStr = to_string(nowMonth);
+       // string nowMonthStr = to_string(nowMonth);
         vector<string> allFiles;
         allFiles = asl::FileStatus::GetAllFileName(pConfig->files_path);
         for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
             vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "-");
-            if(nowMonthStr == ret[1]){
+            if(nowMonth == atoi(ret[1].c_str())){
                 monthLogNum++;
             }else{
                 break;
             }
         }
 
-        if (monthLogNum > 6){
-            for(int i = 6; i <= monthLogNum; i++){
+        if (monthLogNum > nouTotalLog){
+            for(int i = nouTotalLog; i <= monthLogNum; i++){
                 char outLogPath[1024];
                 sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[i].c_str());
                 asl::File::RemoveFile(outLogPath);
             }
 
-            for(int j = 0; j < 6; j++){
+            for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一周的活动日志只保存最新的一个
                 vector<string>retTwo = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
 
@@ -218,33 +223,33 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
     }
 
 
-    //todo 周期为yearly, 获取文件夹下所有日志文件名并从大到小排序，保留本年的滚动日志文件最多6个,
+    //周期为yearly, 获取文件夹下所有日志文件名并从大到小排序，保留本年的滚动日志文件最多6个,
     if (strcasecmp(pConfig->rotation_period.c_str(), "yearly") == 0){
         int nowYear = dt.GetYear();
         int yearLogNum = 0;
         int acLogNum = 0;
-        string nowYearStr = to_string(nowYear);
+       // string nowYearStr = to_string(nowYear);
         vector<string> allFiles;
         allFiles = asl::FileStatus::GetAllFileName(pConfig->files_path);
         for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
             vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "_");
             vector<string>retTwo = asl::FileStatus::FileNameSplit(ret[1].c_str(), "-");
 
-            if(nowYearStr == retTwo[0]){
+            if(nowYear == atoi(retTwo[0].c_str())){
                 yearLogNum++;
             }else{
                 break;
             }
         }
 
-        if (yearLogNum > 6){
-            for(int i = 6; i <= yearLogNum; i++){
+        if (yearLogNum > nouTotalLog){
+            for(int i = nouTotalLog; i <= yearLogNum; i++){
                 char outLogPath[1024];
                 sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[i].c_str());
                 asl::File::RemoveFile(outLogPath);
             }
 
-            for(int j = 0; j < 6; j++){
+            for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retThree = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
 
