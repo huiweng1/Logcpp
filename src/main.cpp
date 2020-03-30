@@ -5,13 +5,14 @@
 #include "thread.h"
 #include "flags.h"
 #include "file.h"
+#include "text.h"
 
 //todo
 #include "time.h"
 
 using namespace std;
 
-string ConfigFileName = "/home/wenghui/ClionProjects/Logcpp/src/conf/config.yml";
+string ConfigFileName = "/home/wenghui/ClionProjects/log318/config.yml";
 
 
 void ParseFlags(int argc,const char** args){
@@ -132,18 +133,26 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
             for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retThree = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024] = {0};
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retThree[1].c_str(), "log") == 0 && retThree[2].c_str() == NULL){
+                if (2 == retThree.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
+
                         asl::File::RemoveFile(outLogPath);
                     }
-                }else{
-                    if(strcasecmp(pConfig->compression.c_str(), "yes") == 0){
-                        //todo 压缩文件
+                }
 
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retThree.size()){
+                        //压缩文件
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else{
+                    if(4 == retThree.size()){
+                        // 解压文件
+                        asl::FileStatus::DecompressionFile(outLogPath);
                     }
                 }
             }
@@ -151,19 +160,33 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
             for(int j = 0; j < weekLogNum; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retFour = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024];
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retFour[1].c_str(), "log") == 0 && retFour[2].c_str() == NULL){
+                if (2 == retFour.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
+
                         asl::File::RemoveFile(outLogPath);
+                    }
+                }
+
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retFour.size()){
+                        // 压缩文件
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else{
+                    if(4 == retFour.size()){
+                        //解压文件
+                        asl::FileStatus::DecompressionFile(outLogPath);
                     }
                 }
             }
         }
 
     }
+
 
 
     // 周期为monthly，获取文件夹下所有日志文件名并从大到小排序, 保留本月的滚动日志文件最多5个
@@ -193,28 +216,50 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
             for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一周的活动日志只保存最新的一个
                 vector<string>retTwo = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024];
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retTwo[1].c_str(), "log") == 0 && retTwo[2].c_str() == NULL){
+                if(2 == retTwo.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
+
                         asl::File::RemoveFile(outLogPath);
                     }
+                }
+
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retTwo.size()){
+                        // 压缩文件
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else if(4 == retTwo.size()){
+                    // 解压文件
+                    asl::FileStatus::DecompressionFile(outLogPath);
                 }
             }
         }else {
             for(int j = 0; j < monthLogNum; j++){
                 //活动日志文件个数，初始化时同一月的活动日志只保存最新的一个
                 vector<string>retThree = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024];
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retThree[1].c_str(), "log") == 0 && retThree[2].c_str() == NULL){
+                if (2 == retThree.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
+
                         asl::File::RemoveFile(outLogPath);
                     }
+                }
+
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retThree.size()){
+                        // 压缩文件
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else if(4 == retThree.size()){
+                    // 解压文件
+                    asl::FileStatus::DecompressionFile(outLogPath);
                 }
             }
         }
@@ -250,28 +295,48 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
             for(int j = 0; j < nouTotalLog; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retThree = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024];
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retThree[1].c_str(), "log") == 0 && retThree[2].c_str() == NULL){
+                if (2 == retThree.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
+
                         asl::File::RemoveFile(outLogPath);
                     }
+                }
+
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retThree.size()){
+                        // 压缩文件
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else if(4 == retThree.size()){
+                    // 解压文件
+                    asl::FileStatus::DecompressionFile(outLogPath);
                 }
             }
         }else {
             for(int j = 0; j < yearLogNum; j++){
                 //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
                 vector<string>retFour = asl::FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
+                char outLogPath[1024];
+                sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
 
-                if (strcasecmp(retFour[1].c_str(), "log") == 0 && retFour[2].c_str() == NULL){
+                if (2 == retFour.size()){
                     acLogNum++;
                     if(acLogNum > 1){
-                        char outLogPath[1024];
-                        sprintf(outLogPath, "%s/%s", pConfig->files_path.c_str(), allFiles[j].c_str());
                         asl::File::RemoveFile(outLogPath);
                     }
+                }
+
+
+                if (strcasecmp(pConfig->compression.c_str(), "yes") == 0){
+                    if(3 == retFour.size()){
+                        asl::FileStatus::CompressionFile(outLogPath);
+                    }
+                }else if(4 == retFour.size()){
+                    asl::FileStatus::DecompressionFile(outLogPath);
                 }
             }
         }
@@ -296,17 +361,12 @@ int main(int argc, const char** args) {
         return -1;
     }
     asl::asl_log_release();
-//    for(int i = 0; i < 200000; i++){
-//        asl::asl_log_debug("service stopping ...");
-//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-//        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-//
-//    }
-    while(1){
+    for(int i = 0; i < 200000; i++){
+        asl::asl_log_debug("service stopping ...");
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
         asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+
     }
     asl::asl_log_debug("service stopping ...");
 

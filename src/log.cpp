@@ -163,18 +163,48 @@ namespace ASL_NAMESPACE {
 
             sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                     dt.GetDay());
-            sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                    dt.GetMonth(), dt.GetDay(), 1);
-            sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                    dt.GetMonth(), dt.GetDay(), 2);
-            sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                    dt.GetMonth(), dt.GetDay(), 3);
-            sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                    dt.GetMonth(), dt.GetDay(), 4);
-            sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                    dt.GetMonth(), dt.GetDay(), 5);
 
-            //todo 滚动日志文件
+            if(strcasecmp(output->compression, "no") == 0){
+                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 1);
+                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 2);
+                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 3);
+                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 4);
+                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 5);
+
+            }else{
+#ifdef linux
+                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 1);
+                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 2);
+                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 3);
+                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 4);
+                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 5);
+#endif
+
+#ifdef win32
+                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 1);
+                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 2);
+                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 3);
+                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 4);
+                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), 5);
+#endif
+            }
+
+            // 滚动日志文件
             bool fileStatus = File::Access(acPath);
             if (fileStatus) {
                 size_t fileSizeByte = FileStatus::GetFileSize(acPath);
@@ -195,71 +225,6 @@ namespace ASL_NAMESPACE {
                     bool fileStatusOne = File::Access(logFileOne);
                     bool fileAcPath = File::Access(acPath);
 
-//                    switch(output->rotation_count){
-//                        case 5: if (fileStatusFour) {
-//                                FileStatus::CopyFile(logFileFive, logFileFour);
-//                                FileStatus::CopyFile(logFileFour, logFileThree);
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusThree) {
-//                                FileStatus::CopyFile(logFileFour, logFileThree);
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusTwo) {
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusOne) {
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }else {
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }
-//                            break;
-//
-//                        case 4: if (fileStatusThree) {
-//                                FileStatus::CopyFile(logFileFour, logFileThree);
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusTwo) {
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusOne) {
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }else {
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }
-//                            break;
-//
-//                        case 3: if (fileStatusTwo) {
-//                                FileStatus::CopyFile(logFileThree, logFileTwo);
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            } else if (fileStatusOne) {
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }else {
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }
-//                            break;
-//
-//                        case 2: if (fileStatusOne) {
-//                                FileStatus::CopyFile(logFileTwo, logFileOne);
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }else {
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }
-//                            break;
-//                        case 1: if (fileAcPath) {
-//                                FileStatus::CopyFile(logFileOne, acPath);
-//                            }
-//                            break;
-//                    }
 
                     switch(output->rotation_count){
                         case 5:
@@ -277,7 +242,14 @@ namespace ASL_NAMESPACE {
                                 FileStatus::CopyFile(logFileTwo, logFileOne);
                             }
                         case 1:
+                            if(strcasecmp(output->compression, "yes") == 0){
+                                //todo 压文件acPath为logFileOne
                                 FileStatus::CopyFile(logFileOne, acPath);
+                                File::RemoveFile(logFileOne);
+
+                            }else{
+                                FileStatus::CopyFile(logFileOne, acPath);
+                            }
                     }
 
                     File::RemoveFile(acPath);
@@ -338,7 +310,7 @@ namespace ASL_NAMESPACE {
 
             if(weekLogNum > 0) {
 
-                //todo 重新排序，保证该周文件从最新到最老排序
+                // 重新排序，保证该周文件从最新到最老排序
                 int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
                 int num = 0; //分割点个数
                 vector<string> sortFile;
@@ -449,7 +421,6 @@ namespace ASL_NAMESPACE {
 
             int nowMonth = dt.GetMonth();
             int monthLogNum = 0;
-            //string nowMonthStr = to_string(nowMonth);
             vector<string> allFiles;
             allFiles = asl::FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
@@ -463,7 +434,7 @@ namespace ASL_NAMESPACE {
 
             if(monthLogNum > 0) {
 
-                //todo 重新排序，保证该周文件从最新到最老排序
+                //重新排序，保证该周文件从最新到最老排序
                 int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
                 int num = 0;
                 vector<string> sortFile;
@@ -569,7 +540,7 @@ namespace ASL_NAMESPACE {
         if (strcasecmp(output->rotation_period, "yearly") == 0) {
 
             int nowYear =  dt.GetYear();
-            //todo 遍历同一年log文件个数，大于0则取log结尾的文件判断大小
+            //遍历同一年log文件个数，大于0则取log结尾的文件判断大小
             int yearLogNum = 0;
             //string nowYearStr = to_string(nowYear);
             vector<string> allFiles;
@@ -586,7 +557,7 @@ namespace ASL_NAMESPACE {
 
             if(yearLogNum > 0 ){
 
-                //todo 重新排序，保证该周文件从最新到最老排序
+                //重新排序，保证该周文件从最新到最老排序
                 int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
                 int num = 0;
                 vector<string> sortFile;

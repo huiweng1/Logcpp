@@ -178,16 +178,24 @@ namespace ASL_NAMESPACE {
 
         /**
         * @brief 压缩文件
-        * @param path 文件路径
+        * @param sourcefile 文件路径
         * @return
         */
 
-        static void CompressionFile(char* path);
+        static void CompressionFile(char* sourcefile);
+
+        /**
+        * @brief 解压文件
+        * @param sourcefile 文件路径
+        * @return
+        */
+
+        static void DecompressionFile(char* sourcefile);
 
 
         /**
         * @brief 滚动日志文件更新操作
-        * @param
+        * @param output日志配置文件参数; lognum当前日志文件夹中满足该周期的日志文件个数; sortFile 当前周期内的日志文件从最老到最新排序结果
         * @return
         */
 
