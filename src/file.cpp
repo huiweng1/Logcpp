@@ -680,6 +680,7 @@ namespace ASL_NAMESPACE {
                         logFileFive[lenFive - 4] = '5';
 
                         FileStatus::CopyFile(logFileFive, logFiveSour);
+                        File::RemoveFile(logFiveSour);
 
 
                         sprintf(logFourSour, "%s/%s", output->path, sortFile[2].c_str());
@@ -687,6 +688,7 @@ namespace ASL_NAMESPACE {
                         int lenFour = (int) strlen(logFileFour);
                         logFileFour[lenFour - 4] = '4';
                         FileStatus::CopyFile(logFileFour, logFourSour);
+                        File::RemoveFile(logFourSour);
 
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[3].c_str());
@@ -694,12 +696,14 @@ namespace ASL_NAMESPACE {
                         int lenThree = (int) strlen(logFileThree);
                         logFileThree[lenThree - 4] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[4].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[4].c_str());
                         int lenTwo = (int) strlen(logFileTwo);
                         logFileTwo[lenTwo - 4] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[5].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[5].c_str());
@@ -719,9 +723,8 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileFive);
                             logFileFive[lenFive - 4] = '5';
                             FileStatus::CopyFile(logFileFive, logFiveSour);
-                        } else {
-                            File::RemoveFile(logFiveSour);
                         }
+                        File::RemoveFile(logFiveSour);
 
 
                         sprintf(logFourSour, "%s/%s", output->path, sortFile[1].c_str());
@@ -729,18 +732,21 @@ namespace ASL_NAMESPACE {
                         int lenFour = (int) strlen(logFileFour);
                         logFileFour[lenFour - 4] = '4';
                         FileStatus::CopyFile(logFileFour, logFourSour);
+                        File::RemoveFile(logFourSour);
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileThree, "%s/%s", output->path, sortFile[2].c_str());
                         int lenThree = (int) strlen(logFileThree);
                         logFileThree[lenThree - 4] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[3].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[3].c_str());
                         int lenTwo = (int) strlen(logFileTwo);
                         logFileTwo[lenTwo - 4] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[4].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[4].c_str());
@@ -760,21 +766,22 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileFour);
                             logFileFour[lenFive - 4] = '4';
                             FileStatus::CopyFile(logFileFour, logFourSour);
-                        } else {
-                            File::RemoveFile(logFourSour);
                         }
+                        File::RemoveFile(logFourSour);
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[1].c_str());
                         sprintf(logFileThree, "%s/%s", output->path, sortFile[1].c_str());
                         int lenFour = (int) strlen(logFileThree);
                         logFileThree[lenFour - 4] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[2].c_str());
                         int lenThree = (int) strlen(logFileTwo);
                         logFileTwo[lenThree - 4] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[3].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[3].c_str());
@@ -794,9 +801,8 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileThree);
                             logFileThree[lenFive - 4] = '3';
                             FileStatus::CopyFile(logFileThree, logThreeSour);
-                        } else {
-                            File::RemoveFile(logThreeSour);
                         }
+                        File::RemoveFile(logThreeSour);
 
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[1].c_str());
@@ -804,6 +810,7 @@ namespace ASL_NAMESPACE {
                         int lenFour = (int) strlen(logFileTwo);
                         logFileTwo[lenFour - 4] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[2].c_str());
@@ -823,10 +830,8 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileTwo);
                             logFileTwo[lenFive - 4] = '2';
                             FileStatus::CopyFile(logFileTwo, logTwoSour);
-                        } else {
-                            File::RemoveFile(logTwoSour);
                         }
-
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[1].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[1].c_str());
@@ -874,6 +879,7 @@ namespace ASL_NAMESPACE {
                         logFileFive[lenFive - 1] = '5';
 
                         FileStatus::CopyFile(logFileFive, logFiveSour);
+                        File::RemoveFile(logFiveSour);
 
 
                         sprintf(logFourSour, "%s/%s", output->path, sortFile[2].c_str());
@@ -881,6 +887,7 @@ namespace ASL_NAMESPACE {
                         int lenFour = (int) strlen(logFileFour);
                         logFileFour[lenFour - 1] = '4';
                         FileStatus::CopyFile(logFileFour, logFourSour);
+                        File::RemoveFile(logFourSour);
 
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[3].c_str());
@@ -888,12 +895,14 @@ namespace ASL_NAMESPACE {
                         int lenThree = (int) strlen(logFileThree);
                         logFileThree[lenThree - 1] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[4].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[4].c_str());
                         int lenTwo = (int) strlen(logFileTwo);
                         logFileTwo[lenTwo - 1] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[5].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[5].c_str());
@@ -913,9 +922,8 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileFive);
                             logFileFive[lenFive - 1] = '5';
                             FileStatus::CopyFile(logFileFive, logFiveSour);
-                        } else {
-                            File::RemoveFile(logFiveSour);
                         }
+                        File::RemoveFile(logFiveSour);
 
 
                         sprintf(logFourSour, "%s/%s", output->path, sortFile[1].c_str());
@@ -923,18 +931,21 @@ namespace ASL_NAMESPACE {
                         int lenFour = (int) strlen(logFileFour);
                         logFileFour[lenFour - 1] = '4';
                         FileStatus::CopyFile(logFileFour, logFourSour);
+                        File::RemoveFile(logFourSour);
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileThree, "%s/%s", output->path, sortFile[2].c_str());
                         int lenThree = (int) strlen(logFileThree);
                         logFileThree[lenThree - 1] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[3].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[3].c_str());
                         int lenTwo = (int) strlen(logFileTwo);
                         logFileTwo[lenTwo - 1] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[4].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[4].c_str());
@@ -954,21 +965,22 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileFour);
                             logFileFour[lenFive - 1] = '4';
                             FileStatus::CopyFile(logFileFour, logFourSour);
-                        } else {
-                            File::RemoveFile(logFourSour);
                         }
+                        File::RemoveFile(logFourSour);
 
                         sprintf(logThreeSour, "%s/%s", output->path, sortFile[1].c_str());
                         sprintf(logFileThree, "%s/%s", output->path, sortFile[1].c_str());
                         int lenFour = (int) strlen(logFileThree);
                         logFileThree[lenFour - 1] = '3';
                         FileStatus::CopyFile(logFileThree, logThreeSour);
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[2].c_str());
                         int lenThree = (int) strlen(logFileTwo);
                         logFileTwo[lenThree - 1] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[3].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[3].c_str());
@@ -988,16 +1000,15 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileThree);
                             logFileThree[lenFive - 1] = '3';
                             FileStatus::CopyFile(logFileThree, logThreeSour);
-                        } else {
-                            File::RemoveFile(logThreeSour);
                         }
-
+                        File::RemoveFile(logThreeSour);
 
                         sprintf(logTwoSour, "%s/%s", output->path, sortFile[1].c_str());
                         sprintf(logFileTwo, "%s/%s", output->path, sortFile[1].c_str());
                         int lenFour = (int) strlen(logFileTwo);
                         logFileTwo[lenFour - 1] = '2';
                         FileStatus::CopyFile(logFileTwo, logTwoSour);
+                        File::RemoveFile(logTwoSour);
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[2].c_str());
                         sprintf(logFileOne, "%s/%s", output->path, sortFile[2].c_str());
@@ -1017,9 +1028,8 @@ namespace ASL_NAMESPACE {
                             int lenFive = (int) strlen(logFileTwo);
                             logFileTwo[lenFive - 1] = '2';
                             FileStatus::CopyFile(logFileTwo, logTwoSour);
-                        } else {
-                            File::RemoveFile(logTwoSour);
                         }
+                        File::RemoveFile(logTwoSour);
 
 
                         sprintf(logOneSour, "%s/%s", output->path, sortFile[1].c_str());
