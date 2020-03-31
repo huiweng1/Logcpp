@@ -34,12 +34,14 @@
 	asl_log_print(ASL_LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
 #define asl_log_info(fmt, ...) \
 	asl_log_print(ASL_LOGLEVEL_INFO, fmt, ##__VA_ARGS__)
-#define asl_log_notify(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_NOTIFY, fmt, ##__VA_ARGS__)
 #define asl_log_warn(fmt, ...) \
 	asl_log_print(ASL_LOGLEVEL_WARN, fmt, ##__VA_ARGS__)
 #define asl_log_error(fmt, ...) \
 	asl_log_print(ASL_LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
+#define asl_log_fatal(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
+#define asl_log_trace(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
 
 
 #define ASL_LOG_MAX_OUTPUT_NUM 16

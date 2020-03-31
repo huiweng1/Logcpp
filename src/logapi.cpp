@@ -1,3 +1,9 @@
+//
+// Created by wenghui on 20-3-31.
+//
+
+#include "logapi.h"
+#include "logapi.h"
 #include <iostream>
 #include "log.h"
 #include "config_file.h"
@@ -5,28 +11,11 @@
 #include "thread.h"
 #include "flags.h"
 #include "file.h"
-#include "text.h"
-
-//todo
+#include "include/yaml-cpp/yaml.h"
 #include "time.h"
 
-using namespace std;
 
-string ConfigFileName = "/home/wenghui/ClionProjects/log318/config.yml";
-
-
-void ParseFlags(int argc,const char** args){
-
-    asl::Flags flags;
-    flags.StringValue(ConfigFileName, "config", "c", "Config filename", ConfigFileName);
-    if(!flags.Parse(argc, args)) {
-        std::cout << "command format error!" << std::endl;
-        flags.Usage();
-        exit(-1);
-    }
-}
-
-static int ParseLogLevel(const char* Enable, const char* szLevel) {
+static int ParseLogLevel(const char* Enable, const char* szLevel){
     if(strcasecmp(Enable, "NO") ==0){
         return ASL_LOGLEVEL_NONE;
     }
@@ -49,12 +38,25 @@ static int ParseLogLevel(const char* Enable, const char* szLevel) {
 }
 
 
-bool InitLog(const char* moudle, const LogConfig* pConfig) {
+
+bool LoadLogConfig(const char* szFilename) {
+    if (!LoadConfig(szFilename)) {
+        std::cout << "load config file " << szFilename << " failed!" << std::endl;
+        return false;
+    }else {
+        return true;
+    }
+}
+
+
+bool InitLog(const char* moudle){
+
+    const LogConfig* pConfig = &g_cfgConfig.log;
     if(asl::asl_log_init() < 0) {
         return false;
     }
 
-   asl::asl_log_output_t opts[2];
+    asl::asl_log_output_t opts[2];
     memset(opts, 0, sizeof(opts));
     int log_level = ASL_LOGLEVEL_WARN, cnt = 0;
     log_level = ParseLogLevel(pConfig->enable.c_str(), pConfig->level.c_str());
@@ -194,7 +196,7 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
         int nowMonth = dt.GetMonth();
         int monthLogNum = 0;
         int acLogNum = 0;
-       // string nowMonthStr = to_string(nowMonth);
+        // string nowMonthStr = to_string(nowMonth);
         vector<string> allFiles;
         allFiles = asl::FileStatus::GetAllFileName(pConfig->files_path);
         for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
@@ -271,7 +273,7 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
         int nowYear = dt.GetYear();
         int yearLogNum = 0;
         int acLogNum = 0;
-       // string nowYearStr = to_string(nowYear);
+        // string nowYearStr = to_string(nowYear);
         vector<string> allFiles;
         allFiles = asl::FileStatus::GetAllFileName(pConfig->files_path);
         for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
@@ -345,34 +347,5 @@ bool InitLog(const char* moudle, const LogConfig* pConfig) {
     return true;
 }
 
-int main(int argc, const char** args) {
-    std::cout << "Hello, World!" << std::endl;
-
-    ParseFlags(argc, args);
-
-    if (!LoadConfig(ConfigFileName.c_str())) {
-        std::cout << "load config file " << ConfigFileName << " failed!" << std::endl;
-        return -1;
-    }
 
 
-    if (!InitLog("TTT", &g_cfgConfig.log)) {
-        std::cout << "init log failed!" << std::endl;
-        return -1;
-    }
-    asl::asl_log_release();
-    for(int i = 0; i < 200000; i++){
-        asl::asl_log_debug("service stopping ...");
-        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-        asl::asl_log_debug("werwgedgsdsdgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-
-    }
-    asl::asl_log_debug("service stopping ...");
-
-    //test();
-
-    return 0;
-
-
-}
