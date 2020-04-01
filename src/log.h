@@ -5,43 +5,14 @@
 
 #pragma once
 
-#include "asldef.h"
-#include <stdarg.h>
 
+#include <stdarg.h>
 #include <unistd.h>
 #include <sys/syscall.h>
 #define gettid() syscall(SYS_gettid)
 #define getpid() syscall(SYS_getpid)
 #define getppid() syscall(SYS_getppid)
 #define getuid() syscall(SYS_getuid)
-
-/* 日志等级 */
-#define ASL_LOGLEVEL_TRACE    0 /*!< 所有 */
-
-#define ASL_LOGLEVEL_DEBUG  1 /*!< 调试 */
-#define ASL_LOGLEVEL_INFO   2 /*!< 信息 */
-#define ASL_LOGLEVEL_WARN   3 /*!< 警告 */
-#define ASL_LOGLEVEL_ERROR  4 /*!< 错误 */
-#define ASL_LOGLEVEL_FATAL  5 /*!<  致命错误*/
-
-#define ASL_LOGLEVEL_NONE   6 /*!< 无 */
-
-
-#define asl_log_print(level, fmt, ...) \
-    asl_log_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
-
-#define asl_log_debug(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
-#define asl_log_info(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_INFO, fmt, ##__VA_ARGS__)
-#define asl_log_warn(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_WARN, fmt, ##__VA_ARGS__)
-#define asl_log_error(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
-#define asl_log_fatal(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
-#define asl_log_trace(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
 
 
 #define ASL_LOG_MAX_OUTPUT_NUM 16
@@ -105,18 +76,10 @@ namespace ASL_NAMESPACE {
      * @param file 代码文件
      * @param line 代码行
      * @param fmt 格式化文本
-     */
-    void asl_log_write(int level, const char* file, int line, const char* func,  const char* fmt, ...);
-
-    /**
-     * @brief 打印日志
-     * @param level 日志等级
-     * @param file 代码文件
-     * @param line 代码行
-     * @param fmt 格式化文本
      * @param args 参数列表
      */
     void asl_log_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args);
+
 }
 
 

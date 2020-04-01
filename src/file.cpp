@@ -860,7 +860,7 @@ namespace ASL_NAMESPACE {
                     if(fileOneStatus){
                         File::RemoveFile(fileOneCompress);
                     }
-                    asl::FileStatus::CompressionFile(logFileOne);
+                    FileStatus::CompressionFile(logFileOne);
             }
 #endif
         }else{

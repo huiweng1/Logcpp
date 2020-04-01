@@ -3,7 +3,7 @@ log:
   level: "DEBUG"
   mode: "file"
   files_path: "/home/wenghui/320/logTest328"
-  rotation_count: 3
+  rotation_count: 4
   rotation_size: 10
-  rotation_period: "yearly"
+  rotation_period: "monthly"
   compression: "yes"

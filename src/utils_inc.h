@@ -3,7 +3,6 @@
 //
 #pragma once
 
-#include "asldef.h"
 #ifdef WINDOWS
 #  include <windows.h>
 #else

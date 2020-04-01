@@ -7,9 +7,6 @@
 
 #pragma once
 
-#include "config_file.h"
-#include "log.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,31 +17,52 @@ extern "C" {
 #define LOG_API
 #endif
 
-using namespace asl;
+
+/**
+* @brief 日志等级
+*/
+#define ASL_LOGLEVEL_TRACE    0 /*!< 所有 */
+
+#define ASL_LOGLEVEL_DEBUG  1 /*!< 调试 */
+#define ASL_LOGLEVEL_INFO   2 /*!< 信息 */
+#define ASL_LOGLEVEL_WARN   3 /*!< 警告 */
+#define ASL_LOGLEVEL_ERROR  4 /*!< 错误 */
+#define ASL_LOGLEVEL_FATAL  5 /*!<  致命错误*/
+
+#define ASL_LOGLEVEL_NONE   6 /*!< 无 */
+
 /**
  * @brief 写日志
 */
-#define Trace(fmt, ...)  asl_log_trace(fmt, ##__VA_ARGS__)
-#define Debug(fmt,...)  asl_log_debug(fmt, ##__VA_ARGS__)
-#define Info(fmt, ...)  asl_log_info(fmt, ##__VA_ARGS__)
-#define Warn(fmt, ...)  asl_log_warn(fmt, ##__VA_ARGS__)
-#define Error(fmt, ...) asl_log_error(fmt, ##__VA_ARGS__)
-#define Fatal(fmt, ...) asl_log_fatal(fmt, ##__VA_ARGS__)
+
+#define asl_log_print(level, fmt, ...) \
+    asl_log_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
+
+#define Debug(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
+#define Info(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_INFO, fmt, ##__VA_ARGS__)
+#define Warn(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_WARN, fmt, ##__VA_ARGS__)
+#define Error(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
+#define Fatal(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
+#define Trace(fmt, ...) \
+	asl_log_print(ASL_LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
+
 
 /**
- * @brief 获取日志开关和级别
- * @param Enable 日志开关
- * @param szLevel  日志级别
-*/
-static int ParseLogLevel(const char* Enable, const char* szLevel);
-
-/**
- * @brief 获取日志配置信息
- * @param szFilename 配置文件
- * @return 成功true, 失败false
+ * @brief 打印日志
+ * @param level 日志等级
+ * @param file 代码文件
+ * @param line 代码行
+ * @param fmt 格式化文本
  */
-LOG_API bool
-LoadLogConfig(const char* szFilename);
+LOG_API void
+asl_log_write(int level, const char* file, int line, const char* func,  const char* fmt, ...);
+
+
 
 /**
  * @brief 日志初始化
@@ -52,8 +70,23 @@ LoadLogConfig(const char* szFilename);
  * @return 成功true, 失败false
  */
 LOG_API bool
-InitLog(const char* moudle);
+InitLog(char* module,
+        char* enable,
+        char* level,
+        char* mode,
+        char* files_path,
+        int rotation_count,
+        int rotation_size,
+        char* rotation_period,
+        char* compression);
 
+
+/**
+ * @brief 反日志初始化
+ * @return 成功true, 失败false
+ */
+LOG_API bool
+UnInitLog();
 
 
 

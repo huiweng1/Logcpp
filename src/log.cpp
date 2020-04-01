@@ -13,6 +13,7 @@
 //todo
 #include <iostream>
 #include "file.h"
+#include "logapi.h"
 
 using namespace std;
 
@@ -79,13 +80,6 @@ namespace ASL_NAMESPACE {
                 g_module_min_level = g_outputs[i].level;
             }
         }
-    }
-
-    void asl_log_write(int level,  const char* file, int line, const char* func, const char* fmt, ...) {
-        va_list args;
-        va_start(args, fmt);
-        asl_log_write2(level, file, line, func, fmt, args);
-        va_end(args);
     }
 
     void asl_log_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args) {
@@ -279,13 +273,13 @@ namespace ASL_NAMESPACE {
             int nowDaysOfYear = dt.GetDayOfYear();  //今天为一年的第几天
             int numWeek = nowDaysOfYear/7 + ((nowDaysOfYear%7 == 0)? 0 : 1); //今天是第几周
             vector<string> allFiles;
-            allFiles = asl::FileStatus::GetAllFileName(output->path);
+            allFiles = FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
-                vector<string> ret = asl::FileStatus::FileNameSplit(*iter, "-");
+                vector<string> ret = FileStatus::FileNameSplit(*iter, "-");
                 int sum = atoi(ret[2].c_str());
                 int months = atoi(ret[1].c_str());
-                vector<string> retTwo = asl::FileStatus::FileNameSplit(ret[0].c_str(), "_");
-                vector<string> retThree = asl::FileStatus::FileNameSplit(ret[0].c_str(), ".");
+                vector<string> retTwo = FileStatus::FileNameSplit(ret[0].c_str(), "_");
+                vector<string> retThree = FileStatus::FileNameSplit(ret[0].c_str(), ".");
 
                 int years = atoi(retTwo[1].c_str());
                 for (int i = 0; i < months; i++) {
@@ -316,8 +310,8 @@ namespace ASL_NAMESPACE {
                 vector<string> sortFile;
 
                 for(int i = 1; i < weekLogNum; i ++){
-                    vector<string> retThree = asl::FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = asl::FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
+                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
+                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
                     if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
                         numBreakLog[num] = i;
                         num++;
@@ -422,9 +416,9 @@ namespace ASL_NAMESPACE {
             int nowMonth = dt.GetMonth();
             int monthLogNum = 0;
             vector<string> allFiles;
-            allFiles = asl::FileStatus::GetAllFileName(output->path);
+            allFiles = FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-                vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "-");
+                vector<string>ret = FileStatus::FileNameSplit(*iter, "-");
                 if(nowMonth == atoi(ret[1].c_str())){
                     monthLogNum++;
                 }else{
@@ -440,8 +434,8 @@ namespace ASL_NAMESPACE {
                 vector<string> sortFile;
 
                 for(int i = 1; i < monthLogNum; i ++){
-                    vector<string> retThree = asl::FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = asl::FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
+                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
+                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
                     if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
                         numBreakLog[num] = i;
                         num++;
@@ -544,10 +538,10 @@ namespace ASL_NAMESPACE {
             int yearLogNum = 0;
             //string nowYearStr = to_string(nowYear);
             vector<string> allFiles;
-            allFiles = asl::FileStatus::GetAllFileName(output->path);
+            allFiles = FileStatus::GetAllFileName(output->path);
             for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-                vector<string>ret = asl::FileStatus::FileNameSplit(*iter, "_");
-                vector<string>retTwo = asl::FileStatus::FileNameSplit(ret[1].c_str(), "-");
+                vector<string>ret = FileStatus::FileNameSplit(*iter, "_");
+                vector<string>retTwo = FileStatus::FileNameSplit(ret[1].c_str(), "-");
                 if(nowYear == atoi(retTwo[0].c_str())){
                     yearLogNum++;
                 }else{
@@ -563,8 +557,8 @@ namespace ASL_NAMESPACE {
                 vector<string> sortFile;
 
                 for(int i = 1; i < yearLogNum; i ++){
-                    vector<string> retThree = asl::FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = asl::FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
+                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
+                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
                     if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
                         numBreakLog[num] = i;
                         num++;
@@ -668,4 +662,5 @@ namespace ASL_NAMESPACE {
             output->output_proc(level, log);
         }
     }
+
 }
