@@ -237,8 +237,8 @@ namespace ASL_NAMESPACE {
                             }
                         case 1:
                             if(strcasecmp(output->compression, "yes") == 0){
-                                //todo 压文件acPath为logFileOne
                                 FileStatus::CopyFile(logFileOne, acPath);
+                                FileStatus::CompressionFile(logFileOne);
                                 File::RemoveFile(logFileOne);
 
                             }else{
