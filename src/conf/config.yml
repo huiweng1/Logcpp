@@ -1,9 +1,0 @@
-log:
-  enable: "yes"
-  level: "DEBUG"
-  mode: "file"
-  files_path: "/home/wenghui/320/logTest328"
-  rotation_count: 4
-  rotation_size: 10
-  rotation_period: "monthly"
-  compression: "yes"
