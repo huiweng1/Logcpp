@@ -146,11 +146,6 @@ namespace ASL_NAMESPACE {
     static void _asl_log_file_output(asl_log_output_t* output, int level, const char* log) {
 
         char acPath[1024];
-        char logFileOne[1024];
-        char logFileTwo[1024];
-        char logFileThree[1024];
-        char logFileFour[1024];
-        char logFileFive[1024];
         Datetime dt = Datetime::GetLocalTime();
 
         if (strcasecmp(output->rotation_period, "daily") == 0) {
@@ -158,45 +153,6 @@ namespace ASL_NAMESPACE {
             sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                     dt.GetDay());
 
-            if(strcasecmp(output->compression, "no") == 0){
-                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 1);
-                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 2);
-                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 3);
-                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 4);
-                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 5);
-
-            }else{
-#ifdef linux
-                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 1);
-                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 2);
-                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 3);
-                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 4);
-                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.gz", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 5);
-#endif
-
-#ifdef win32
-                sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 1);
-                sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 2);
-                sprintf(logFileThree, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 3);
-                sprintf(logFileFour, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 4);
-                sprintf(logFileFive, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d.zip", output->path, output->module, dt.GetYear(),
-                        dt.GetMonth(), dt.GetDay(), 5);
-#endif
-            }
 
             // 滚动日志文件
             bool fileStatus = File::Access(acPath);
@@ -212,43 +168,51 @@ namespace ASL_NAMESPACE {
                     fout.write(log, strlen(log));
                     fout.close();
                 } else {
-                    //日志文件4存在
-                    bool fileStatusFour = File::Access(logFileFour);
-                    bool fileStatusThree = File::Access(logFileThree);
-                    bool fileStatusTwo = File::Access(logFileTwo);
-                    bool fileStatusOne = File::Access(logFileOne);
-                    bool fileAcPath = File::Access(acPath);
-
-
-                    switch(output->rotation_count){
-                        case 5:
-                            if (fileStatusFour) {
-                                FileStatus::CopyFile(logFileFive, logFileFour);
+                    //遍历所有文件,查找同一天的所有日志文件，判断个数是否超过最大值
+                    int nowYear = dt.GetYear();
+                    int nowMonth = dt.GetMonth();
+                    int nowDay = dt.GetDay();
+                    int logNums = 0;
+                    vector<string> allFiles;
+                    allFiles = FileStatus::GetAllFileName(output->path);
+                    for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
+                        vector<string> ret = FileStatus::FileNameSplit(*iter, "_");
+                        vector<string> dataMessages = FileStatus::FileNameSplit(ret[1], "-");
+                        if (nowYear == atoi(dataMessages[0].c_str()) && nowMonth == atoi(dataMessages[1].c_str())){
+                            vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
+                            if (nowDay == atoi(dayMessages[0].c_str())){
+                                logNums += 1;
                             }
-                        case 4:
-                            if (fileStatusThree) {
-                                FileStatus::CopyFile(logFileFour, logFileThree);
-                            }
-                        case 3: if (fileStatusTwo) {
-                                FileStatus::CopyFile(logFileThree, logFileTwo);
-                            }
-                        case 2:if (fileStatusOne) {
-                                FileStatus::CopyFile(logFileTwo, logFileOne);
-                            }
-                        case 1:
-                            if(strcasecmp(output->compression, "yes") == 0){
-                                FileStatus::CopyFile(logFileOne, acPath);
-                                FileStatus::CompressionFile(logFileOne);
-                                File::RemoveFile(logFileOne);
-
-                            }else{
-                                FileStatus::CopyFile(logFileOne, acPath);
-                            }
+                        }
                     }
 
+                    char logFileOne[1024];
+                    char logFileTwo[1024];
+                    if (1< logNums &&  logNums <=  output->rotation_count){
+                        for ( int i = logNums; i > 1; i--){
+                            sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                                    dt.GetMonth(), dt.GetDay(), i-1);
+                            sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                                    dt.GetMonth(), dt.GetDay(), i);
+
+                            FileStatus::CopyFile(logFileTwo, logFileOne);
+
+                        }
+                    }else if (logNums > output->rotation_count){
+                        for ( int i = output->rotation_count; i > 1; i--){
+                            sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                                    dt.GetMonth(), dt.GetDay(), i-1);
+                            sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                                    dt.GetMonth(), dt.GetDay(), i);
+
+                            FileStatus::CopyFile(logFileTwo, logFileOne);
+
+                        }
+                    }
+                    sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
+                            dt.GetMonth(), dt.GetDay(), 1);
+                    FileStatus::CopyFile(logFileOne, acPath);
                     File::RemoveFile(acPath);
-                    sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                            dt.GetDay());
                     std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
                     if (!fout) {
                         return;
@@ -264,395 +228,6 @@ namespace ASL_NAMESPACE {
                 fout.write(log, strlen(log));
                 fout.close();
             }
-        }
-
-
-        if (strcasecmp(output->rotation_period, "weekly") == 0) {
-            int weekLogNum = 0; //当前周日志文件个数
-            int dayOfMonth[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-            int nowDaysOfYear = dt.GetDayOfYear();  //今天为一年的第几天
-            int numWeek = nowDaysOfYear/7 + ((nowDaysOfYear%7 == 0)? 0 : 1); //今天是第几周
-            vector<string> allFiles;
-            allFiles = FileStatus::GetAllFileName(output->path);
-            for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
-                vector<string> ret = FileStatus::FileNameSplit(*iter, "-");
-                int sum = atoi(ret[2].c_str());
-                int months = atoi(ret[1].c_str());
-                vector<string> retTwo = FileStatus::FileNameSplit(ret[0].c_str(), "_");
-                vector<string> retThree = FileStatus::FileNameSplit(ret[0].c_str(), ".");
-
-                int years = atoi(retTwo[1].c_str());
-                for (int i = 0; i < months; i++) {
-                    sum += dayOfMonth[i];
-                }
-
-                if ((years % 4 == 0 && years % 100 != 0) || (years % 400 == 0)) {
-                    if (months > 2) {
-                        sum += 1;
-                    }
-                }
-
-                //确定日志日期对应第几周
-                int fileNameToweek = sum / 7 + ((sum % 7 == 0) ? 0 : 1);
-
-                if (fileNameToweek == numWeek) {
-                    weekLogNum++;
-                } else {
-                    break;
-                }
-            }
-
-            if(weekLogNum > 0) {
-
-                // 重新排序，保证该周文件从最新到最老排序
-                int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
-                int num = 0; //分割点个数
-                vector<string> sortFile;
-
-                for(int i = 1; i < weekLogNum; i ++){
-                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
-                    if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
-                        numBreakLog[num] = i;
-                        num++;
-                    }
-                }
-
-
-                switch(num) {
-                    case 0:
-                        for(int j = 0; j < weekLogNum; j++) {
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 1:
-                        for(int j = numBreakLog[0]; j < weekLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 2 :
-                        for(int j = numBreakLog[1]; j < weekLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-
-                    case 3 :
-                        for(int j = numBreakLog[2]; j < weekLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 4 :
-                        for(int j = numBreakLog[3]; j < weekLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 5 :
-                        for(int j = 5; j >=0; j--){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                }
-
-
-                sprintf(acPath, "%s/%s", output->path, sortFile[weekLogNum-1].c_str());
-                size_t fileSizeByte = FileStatus::GetFileSize(acPath);
-                size_t fileSizeMB = fileSizeByte / (1024 * 1024);
-
-                if (fileSizeMB >= output->rotation_size) {
-                    FileStatus::RotationFileHandle(output, weekLogNum, sortFile);
-
-                    sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(),
-                            dt.GetMonth(),
-                            dt.GetDay());
-                }
-
-            }else{
-                sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                        dt.GetDay());
-            }
-
-            std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-            if (!fout) {
-                return;
-            }
-            fout.write(log, strlen(log));
-            fout.close();
-        }
-
-
-
-        if (strcasecmp(output->rotation_period, "monthly") == 0) {
-
-            int nowMonth = dt.GetMonth();
-            int monthLogNum = 0;
-            vector<string> allFiles;
-            allFiles = FileStatus::GetAllFileName(output->path);
-            for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-                vector<string>ret = FileStatus::FileNameSplit(*iter, "-");
-                if(nowMonth == atoi(ret[1].c_str())){
-                    monthLogNum++;
-                }else{
-                    break;
-                }
-            }
-
-            if(monthLogNum > 0) {
-
-                //重新排序，保证该周文件从最新到最老排序
-                int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
-                int num = 0;
-                vector<string> sortFile;
-
-                for(int i = 1; i < monthLogNum; i ++){
-                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
-                    if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
-                        numBreakLog[num] = i;
-                        num++;
-                    }
-                }
-
-                switch(num) {
-                    case 0:
-                        for(int j = 0; j < monthLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 1:
-                        for(int j = numBreakLog[0]; j < monthLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 2:
-                        for(int j = numBreakLog[1]; j < monthLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-
-                    case 3:
-                        for(int j = numBreakLog[2]; j < monthLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 4:
-                        for(int j = numBreakLog[3]; j < monthLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 5:
-                        for(int j = 5; j >=0; j--){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                }
-
-
-                sprintf(acPath, "%s/%s", output->path,  sortFile[monthLogNum - 1].c_str());
-                size_t fileSizeByte = FileStatus::GetFileSize(acPath);
-                size_t fileSizeMB = fileSizeByte / (1024 * 1024);
-
-                if (fileSizeMB >= output->rotation_size) {
-                    FileStatus::RotationFileHandle(output, monthLogNum, sortFile);
-
-                    sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                            dt.GetDay());
-                }
-            }else{
-                sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                        dt.GetDay());
-            }
-
-            std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-            if (!fout) {
-                return;
-            }
-            fout.write(log, strlen(log));
-            fout.close();
-        }
-
-
-        if (strcasecmp(output->rotation_period, "yearly") == 0) {
-
-            int nowYear =  dt.GetYear();
-            //遍历同一年log文件个数，大于0则取log结尾的文件判断大小
-            int yearLogNum = 0;
-            //string nowYearStr = to_string(nowYear);
-            vector<string> allFiles;
-            allFiles = FileStatus::GetAllFileName(output->path);
-            for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-                vector<string>ret = FileStatus::FileNameSplit(*iter, "_");
-                vector<string>retTwo = FileStatus::FileNameSplit(ret[1].c_str(), "-");
-                if(nowYear == atoi(retTwo[0].c_str())){
-                    yearLogNum++;
-                }else{
-                    break;
-                }
-            }
-
-            if(yearLogNum > 0 ){
-
-                //重新排序，保证该周文件从最新到最老排序
-                int numBreakLog[5] = {0}; //记录不是同一天的日志排序时的分割点
-                int num = 0;
-                vector<string> sortFile;
-
-                for(int i = 1; i < yearLogNum; i ++){
-                    vector<string> retThree = FileStatus::FileNameSplit(allFiles[i-1].c_str(), ".");
-                    vector<string> retFour = FileStatus::FileNameSplit(allFiles[i].c_str(), ".");
-                    if(strcasecmp(retThree[0].c_str(), retFour[0].c_str()) != 0){
-                        numBreakLog[num] = i;
-                        num++;
-                    }
-                }
-
-                switch (num) {
-                    case 0:
-                        for(int j = 0; j < yearLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 1:
-                        for(int j = numBreakLog[0]; j < yearLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                    case 2:
-                        for(int j = numBreakLog[1]; j < yearLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-
-                    case 3:
-                        for(int j = numBreakLog[2]; j < yearLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-
-                    case 4:
-                        for(int j = numBreakLog[3]; j < yearLogNum; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[2]; j < numBreakLog[3]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[1]; j < numBreakLog[2]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = numBreakLog[0]; j < numBreakLog[1]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        for(int j = 0; j < numBreakLog[0]; j++){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-
-                    case 5:
-                        for(int j = 5; j >=0; j--){
-                            sortFile.push_back(allFiles[j]);
-                        }
-                        break;
-                }
-
-                sprintf(acPath, "%s/%s", output->path,  sortFile[yearLogNum - 1].c_str());
-                size_t fileSizeByte = FileStatus::GetFileSize(acPath);
-                size_t fileSizeMB = fileSizeByte / (1024 * 1024);
-
-                if (fileSizeMB >= output->rotation_size) {
-                    FileStatus::RotationFileHandle(output, yearLogNum, sortFile);
-
-                    sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                            dt.GetDay());
-                }
-            }else{
-                sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                        dt.GetDay());
-            }
-
-            std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-            if (!fout) {
-                return;
-            }
-            fout.write(log, strlen(log));
-            fout.close();
-
         }
     }
 

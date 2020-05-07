@@ -191,17 +191,6 @@ namespace ASL_NAMESPACE {
 
         static void DecompressionFile(char* sourcefile);
 
-
-        /**
-        * @brief 滚动日志文件更新操作
-        * @param output日志配置文件参数; lognum当前日志文件夹中满足该周期的日志文件个数; sortFile 当前周期内的日志文件从最老到最新排序结果
-        * @return
-        */
-
-        static void RotationFileHandle(asl_log_output_t* output, int lognum, vector<string> sortFile);
-
-
-
     };
 
 

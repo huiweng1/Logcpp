@@ -43,6 +43,55 @@ void asl_log_write(int level,  const char* file, int line, const char* func, con
     va_end(args);
 }
 
+void compLogFiles(char* files_path){
+    Datetime dt = Datetime::GetLocalTime();
+    while (true) {
+        if (dt.GetHour() == 1){
+            int nowYear = dt.GetYear();
+            int nowMonth = dt.GetMonth();
+            int nowDay = dt.GetDay();
+            char yestarDayLog[1024] = {0};
+            int dayOfMonth[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+            vector<string> allFiles;
+            allFiles = FileStatus::GetAllFileName(files_path);
+            for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
+                vector<string> ret = FileStatus::FileNameSplit(*iter, "_");
+                vector<string> dataMessages = FileStatus::FileNameSplit(ret[1], "-");
+                if (1 != nowDay){
+                    if (nowYear == atoi(dataMessages[0].c_str()) && nowMonth == atoi(dataMessages[1].c_str())){
+                        vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
+                        if (nowDay - 1 == atoi(dayMessages[0].c_str())){
+                            string logFileName = *iter;
+                            sprintf(yestarDayLog, "%s/%s", files_path, logFileName.c_str());
+                            FileStatus::CompressionFile(yestarDayLog);
+                        }
+                    }
+                }else{
+                    //当天为2至12月的第一天时
+                    if (1 != nowMonth && nowYear == atoi(dataMessages[0].c_str()) && nowMonth -1 == atoi(dataMessages[1].c_str())){
+                        vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
+                        if (dayOfMonth[nowMonth -1] == atoi(dayMessages[0].c_str())){
+                            string logFileName = *iter;
+                            sprintf(yestarDayLog, "%s/%s", files_path, logFileName.c_str());
+                            FileStatus::CompressionFile(yestarDayLog);
+                        }
+                    }
+                    //当天为1月的第一天时
+                    if (1 == nowMonth && nowYear - 1 == atoi(dataMessages[0].c_str())){
+                        vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
+                        if (31 == atoi(dayMessages[0].c_str())){
+                            string logFileName = *iter;
+                            sprintf(yestarDayLog, "%s/%s", files_path, logFileName.c_str());
+                            FileStatus::CompressionFile(yestarDayLog);
+                        }
+                    }
+                }
+            }
+        }
+        this_thread::sleep_for(chrono::seconds(3600));
+    }
+}
+
 
 bool InitLog(char* module,
               char* enable,
@@ -53,8 +102,6 @@ bool InitLog(char* module,
               int rotation_size,
               char* rotation_period,
               char* compression){
-
-    //todo
 
    if(enable == NULL){
         enable = "yes";
@@ -83,7 +130,7 @@ bool InitLog(char* module,
         compression = "yes";
 
     }
-    if(rotation_count < 0 || rotation_count>5){
+    if(rotation_count < 0){
         return false;
     }else if(rotation_count == 0){
         rotation_count = 3;
@@ -129,265 +176,46 @@ bool InitLog(char* module,
 
     Datetime dt = Datetime::GetLocalTime();
 
-
-    // 周期为weekly，保留本周的滚动日志文件最多5个
-    int nouTotalLog = rotation_count + 1;
-    if (strcasecmp(rotation_period, "weekly") == 0){
-        int weekLogNum = 0;
-        int acLogNum = 0;
-        int dayOfMonth[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-        int nowDaysOfYear = dt.GetDayOfYear();
-        int numWeek = nowDaysOfYear/7 + ((nowDaysOfYear%7 == 0)? 0 : 1);
-        vector<string> allFiles;
-        allFiles = FileStatus::GetAllFileName(files_path);
-        for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-            vector<string>ret = FileStatus::FileNameSplit(*iter, "-");
-            int sum = atoi(ret[2].c_str());
-            int months = atoi(ret[1].c_str());
-            vector<string>retTwo = FileStatus::FileNameSplit(ret[0].c_str(), "_");
-            int years = atoi(retTwo[1].c_str());
-            for(int i = 0; i < months; i++){
-                sum += dayOfMonth[i];
-            }
-
-            if ((years % 4 == 0 && years % 100 != 0) || (years % 400 == 0)){
-                if(months > 2){
-                    sum += 1;
-                }
-            }
-
-            //确定日志日期对应第几周
-            int fileNameToweek = sum/7 + ((sum%7 == 0)? 0: 1);
-
-            if (fileNameToweek == numWeek){
-                weekLogNum++;
-            }else{
-                break;
-            }
-        }
-
-
-        if (weekLogNum > nouTotalLog){
-            for(int i = nouTotalLog; i < weekLogNum; i++){
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[i].c_str());
-                File::RemoveFile(outLogPath);
-            }
-
-            for(int j = 0; j < nouTotalLog; j++){
-                //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
-                vector<string>retThree = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024] = {0};
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if (2 == retThree.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retThree.size()){
-                        //压缩文件
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else{
-                    if(4 == retThree.size()){
-                        // 解压文件
-                        FileStatus::DecompressionFile(outLogPath);
-                    }
-                }
-            }
-        }else {
-            for(int j = 0; j < weekLogNum; j++){
-                //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
-                vector<string>retFour = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if (2 == retFour.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retFour.size()){
-                        // 压缩文件
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else{
-                    if(4 == retFour.size()){
-                        //解压文件
-                        FileStatus::DecompressionFile(outLogPath);
-                    }
-                }
-            }
-        }
-
-    }
-
-
-
-    // 周期为monthly，获取文件夹下所有日志文件名并从大到小排序, 保留本月的滚动日志文件最多5个
-    if (strcasecmp(rotation_period, "monthly") == 0){
-        int nowMonth = dt.GetMonth();
-        int monthLogNum = 0;
-        int acLogNum = 0;
-        // string nowMonthStr = to_string(nowMonth);
-        vector<string> allFiles;
-        allFiles = FileStatus::GetAllFileName(files_path);
-        for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-            vector<string>ret = FileStatus::FileNameSplit(*iter, "-");
-            if(nowMonth == atoi(ret[1].c_str())){
-                monthLogNum++;
-            }else{
-                break;
-            }
-        }
-
-        if (monthLogNum > nouTotalLog){
-            for(int i = nouTotalLog; i <= monthLogNum; i++){
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[i].c_str());
-                File::RemoveFile(outLogPath);
-            }
-
-            for(int j = 0; j < nouTotalLog; j++){
-                //活动日志文件个数，初始化时同一周的活动日志只保存最新的一个
-                vector<string>retTwo = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if(2 == retTwo.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retTwo.size()){
-                        // 压缩文件
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else if(4 == retTwo.size()){
-                    // 解压文件
-                    FileStatus::DecompressionFile(outLogPath);
-                }
-            }
-        }else {
-            for(int j = 0; j < monthLogNum; j++){
-                //活动日志文件个数，初始化时同一月的活动日志只保存最新的一个
-                vector<string>retThree = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if (2 == retThree.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retThree.size()){
-                        // 压缩文件
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else if(4 == retThree.size()){
-                    // 解压文件
-                    FileStatus::DecompressionFile(outLogPath);
-                }
-            }
-        }
-    }
-
-
-    //周期为yearly, 获取文件夹下所有日志文件名并从大到小排序，保留本年的滚动日志文件最多6个,
-    if (strcasecmp(rotation_period, "yearly") == 0){
+    // 周期为daily，保留本日的滚动日志文件最多rotation_count个
+    if (strcasecmp(rotation_period, "daily") == 0){
+        //遍历所有文件,查找同一天的所有日志文件，判断个数是否超过最大值
         int nowYear = dt.GetYear();
-        int yearLogNum = 0;
-        int acLogNum = 0;
-        // string nowYearStr = to_string(nowYear);
+        int nowMonth = dt.GetMonth();
+        int nowDay = dt.GetDay();
+        int logNums = 0;
         vector<string> allFiles;
         allFiles = FileStatus::GetAllFileName(files_path);
-        for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++){
-            vector<string>ret = FileStatus::FileNameSplit(*iter, "_");
-            vector<string>retTwo = FileStatus::FileNameSplit(ret[1].c_str(), "-");
-
-            if(nowYear == atoi(retTwo[0].c_str())){
-                yearLogNum++;
-            }else{
-                break;
+        for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
+            vector<string> ret = FileStatus::FileNameSplit(*iter, "_");
+            vector<string> dataMessages = FileStatus::FileNameSplit(ret[1], "-");
+            if (nowYear == atoi(dataMessages[0].c_str()) && nowMonth == atoi(dataMessages[1].c_str())){
+                vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
+                if (nowDay == atoi(dayMessages[0].c_str())){
+                    logNums += 1;
+                }
             }
         }
 
-        if (yearLogNum > nouTotalLog){
-            for(int i = nouTotalLog; i <= yearLogNum; i++){
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[i].c_str());
-                File::RemoveFile(outLogPath);
-            }
-
-            for(int j = 0; j < nouTotalLog; j++){
-                //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
-                vector<string>retThree = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if (2 == retThree.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retThree.size()){
-                        // 压缩文件
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else if(4 == retThree.size()){
-                    // 解压文件
-                    FileStatus::DecompressionFile(outLogPath);
-                }
-            }
-        }else {
-            for(int j = 0; j < yearLogNum; j++){
-                //活动日志文件个数，初始化时同一年的活动日志只保存最新的一个
-                vector<string>retFour = FileStatus::FileNameSplit(allFiles[j].c_str(), ".");
-                char outLogPath[1024];
-                sprintf(outLogPath, "%s/%s", files_path, allFiles[j].c_str());
-
-                if (2 == retFour.size()){
-                    acLogNum++;
-                    if(acLogNum > 1){
-                        File::RemoveFile(outLogPath);
-                    }
-                }
-
-
-                if (strcasecmp(compression, "yes") == 0){
-                    if(3 == retFour.size()){
-                        FileStatus::CompressionFile(outLogPath);
-                    }
-                }else if(4 == retFour.size()){
-                    FileStatus::DecompressionFile(outLogPath);
-                }
+        char exceedLogFile[1024] = {0};
+        if (logNums > rotation_count +1){
+            for(int i = logNums; i > rotation_count; i--){
+                sprintf(exceedLogFile, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", files_path, module, dt.GetYear(),
+                        dt.GetMonth(), dt.GetDay(), i);
+                File::RemoveFile(exceedLogFile);
             }
         }
     }
 
+    //定时每天0点判断是否压缩前一天的日志文件
+
+    if (strcasecmp(compression, "yes") == 0){
+        thread first(compLogFiles, files_path);
+        first.detach();
+    }
     return true;
 }
+
+
 
 bool UnInitLog(){
     return true;
