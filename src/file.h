@@ -143,58 +143,6 @@ namespace ASL_NAMESPACE {
     };
 
 
-    class FileStatus {
-    public:
-        /**
-        * @brief 获取文件大小
-        * @param path 文件路径
-        * @return 返回文件大小
-        */
-        static size_t GetFileSize(const char* path);
-
-        /**
-        * @brief 拷贝文件
-        * @param  sourcefile, destfile 源文件及目的文件路径
-        * @return 无
-        */
-        static void CopyFile(char* destfile, char* sourcefile);
-
-        /**
-        * @brief 获取目录下所有文件的文件名
-        * @param path 文件路径
-        * @return
-        */
-        static vector<string> GetAllFileName(string path);
-
-        /**
-        * @brief 分割文件名
-        * @param srcStr 文件名 delim 分割标志
-        * @return
-        */
-
-        static vector<string> FileNameSplit(string srcStr, const string& delim);
-
-
-        /**
-        * @brief 压缩文件
-        * @param sourcefile 文件路径
-        * @return
-        */
-
-        static void CompressionFile(char* sourcefile);
-
-        /**
-        * @brief 解压文件
-        * @param sourcefile 文件路径
-        * @return
-        */
-
-        static void DecompressionFile(char* sourcefile);
-
-    };
-
-
-
 
     /**
      * @class Directory

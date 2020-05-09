@@ -152,82 +152,13 @@ namespace ASL_NAMESPACE {
 
             sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                     dt.GetDay());
-
-
-            // 滚动日志文件
-            bool fileStatus = File::Access(acPath);
-            if (fileStatus) {
-                size_t fileSizeByte = FileStatus::GetFileSize(acPath);
-                size_t fileSizeMB = fileSizeByte / (1024 * 1024);
-
-                if (fileSizeMB < output->rotation_size) {
-                    std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-                    if (!fout) {
-                        return;
-                    }
-                    fout.write(log, strlen(log));
-                    fout.close();
-                } else {
-                    //遍历所有文件,查找同一天的所有日志文件，判断个数是否超过最大值
-                    int nowYear = dt.GetYear();
-                    int nowMonth = dt.GetMonth();
-                    int nowDay = dt.GetDay();
-                    int logNums = 0;
-                    vector<string> allFiles;
-                    allFiles = FileStatus::GetAllFileName(output->path);
-                    for (auto iter = allFiles.cbegin(); iter != allFiles.cend(); iter++) {
-                        vector<string> ret = FileStatus::FileNameSplit(*iter, "_");
-                        vector<string> dataMessages = FileStatus::FileNameSplit(ret[1], "-");
-                        if (nowYear == atoi(dataMessages[0].c_str()) && nowMonth == atoi(dataMessages[1].c_str())){
-                            vector<string> dayMessages = FileStatus::FileNameSplit(dataMessages[2], ".");
-                            if (nowDay == atoi(dayMessages[0].c_str())){
-                                logNums += 1;
-                            }
-                        }
-                    }
-
-                    char logFileOne[1024];
-                    char logFileTwo[1024];
-                    if (1< logNums &&  logNums <=  output->rotation_count){
-                        for ( int i = logNums; i > 1; i--){
-                            sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                                    dt.GetMonth(), dt.GetDay(), i-1);
-                            sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                                    dt.GetMonth(), dt.GetDay(), i);
-
-                            FileStatus::CopyFile(logFileTwo, logFileOne);
-
-                        }
-                    }else if (logNums > output->rotation_count){
-                        for ( int i = output->rotation_count; i > 1; i--){
-                            sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                                    dt.GetMonth(), dt.GetDay(), i-1);
-                            sprintf(logFileTwo, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                                    dt.GetMonth(), dt.GetDay(), i);
-
-                            FileStatus::CopyFile(logFileTwo, logFileOne);
-
-                        }
-                    }
-                    sprintf(logFileOne, "%s/%s_%4.4d-%2.2d-%2.2d.log.%d", output->path, output->module, dt.GetYear(),
-                            dt.GetMonth(), dt.GetDay(), 1);
-                    FileStatus::CopyFile(logFileOne, acPath);
-                    File::RemoveFile(acPath);
-                    std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-                    if (!fout) {
-                        return;
-                    }
-                    fout.write(log, strlen(log));
-                    fout.close();
-                }
-            } else {
-                std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-                if (!fout) {
-                    return;
-                }
-                fout.write(log, strlen(log));
-                fout.close();
+            std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
+            if (!fout) {
+                return;
             }
+            fout.write(log, strlen(log));
+            fout.close();
+
         }
     }
 
