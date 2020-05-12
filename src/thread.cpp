@@ -27,7 +27,7 @@
 #endif
 
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     struct asl_rwlock_ctx_t {
 #ifdef WINDOWS
         volatile LONG count;

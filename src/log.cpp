@@ -18,9 +18,9 @@
 using namespace std;
 
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     static int g_output_num = 0;
-    static asl_log_output_t g_outputs[ASL_LOG_MAX_OUTPUT_NUM];
+    static logcpp_output_t g_outputs[ASL_LOG_MAX_OUTPUT_NUM];
     static int g_module_min_level = 0;
     static Mutex g_loggers_lock;
 
@@ -38,43 +38,43 @@ namespace ASL_NAMESPACE {
     /**
      * @brief 标准输出
      */
-    static void _asl_log_std_output(asl_log_output_t* output, int level, const char* log);
+    static void _asl_log_std_output(logcpp_output_t* output, int level, const char* log);
 
     /**
      * @brief 文件输出
      */
-    static void _asl_log_file_output(asl_log_output_t* output, int level, const char* log);
+    static void _asl_log_file_output(logcpp_output_t* output, int level, const char* log);
 
     /**
      * @brief 自定义输出
      */
-    static void _asl_log_custom_output(asl_log_output_t* output, int level, const char* log);
+    static void _asl_log_custom_output(logcpp_output_t* output, int level, const char* log);
 
 
-    int asl_log_init() {
+    int logcpp_init() {
         g_output_num = 0;
         memset(g_outputs, 0, sizeof(g_outputs));
         g_module_min_level = 0;
 
-        asl_log_output_t opt;
+        logcpp_output_t opt;
         memset(&opt, 0, sizeof(opt));
         opt.type = ALOT_STDOUT;
-        opt.level = ASL_LOGLEVEL_TRACE;
-        asl_log_config(&opt, 1);
+        opt.level = LOGLEVEL_TRACE;
+        logcpp_config(&opt, 1);
 
         return 0;
     }
 
-    void asl_log_release() {
+    void logcpp_release() {
     }
 
-    void asl_log_config(const asl_log_output_t* outputs, int output_num) {
+    void logcpp_config(const logcpp_output_t* outputs, int output_num) {
         AutoLocker<Mutex> lock(g_loggers_lock);
 
         g_output_num = ASL_MIN(output_num, ASL_LOG_MAX_OUTPUT_NUM);
-        memcpy(g_outputs, outputs, g_output_num * sizeof(asl_log_output_t));
+        memcpy(g_outputs, outputs, g_output_num * sizeof(logcpp_output_t));
 
-        g_module_min_level = ASL_LOGLEVEL_NONE;
+        g_module_min_level = LOGLEVEL_NONE;
         for(int i = 0; i < g_output_num; ++i) {
             if(g_outputs[i].level < g_module_min_level) {
                 g_module_min_level = g_outputs[i].level;
@@ -82,7 +82,7 @@ namespace ASL_NAMESPACE {
         }
     }
 
-    void asl_log_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args) {
+    void logcpp_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args) {
         const char* p1, *p2, *p;
         int tid, pid;
 
@@ -139,16 +139,16 @@ namespace ASL_NAMESPACE {
     }
 
 
-    static void _asl_log_std_output(asl_log_output_t* output, int level, const char* log) {
+    static void _asl_log_std_output(logcpp_output_t* output, int level, const char* log) {
         printf("%s", log);
     }
 
-    static void _asl_log_file_output(asl_log_output_t* output, int level, const char* log) {
+    static void _asl_log_file_output(logcpp_output_t* output, int level, const char* log) {
 
         char acPath[1024];
         Datetime dt = Datetime::GetLocalTime();
 
-        if (strcasecmp(output->rotation_period, "daily") == 0) {
+        if (daily == output->rotation_period) {
 
             sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
                     dt.GetDay());
@@ -163,7 +163,7 @@ namespace ASL_NAMESPACE {
     }
 
 
-    static void _asl_log_custom_output(asl_log_output_t* output, int level, const char* log){
+    static void _asl_log_custom_output(logcpp_output_t* output, int level, const char* log){
         if(output->output_proc) {
             output->output_proc(level, log);
         }

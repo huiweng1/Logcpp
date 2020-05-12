@@ -17,39 +17,49 @@ extern "C" {
 #define LOG_API
 #endif
 
+/**
+ *  @brief 滚动周期
+ */
+ enum {
+     daily /*!< 以天为周期 */
+ } ;
+
+
 
 /**
 * @brief 日志等级
 */
-#define ASL_LOGLEVEL_TRACE    0 /*!< 所有 */
+#define LOGLEVEL_TRACE    0 /*!< 所有 */
 
-#define ASL_LOGLEVEL_DEBUG  1 /*!< 调试 */
-#define ASL_LOGLEVEL_INFO   2 /*!< 信息 */
-#define ASL_LOGLEVEL_WARN   3 /*!< 警告 */
-#define ASL_LOGLEVEL_ERROR  4 /*!< 错误 */
-#define ASL_LOGLEVEL_FATAL  5 /*!<  致命错误*/
+#define LOGLEVEL_DEBUG  1 /*!< 调试 */
+#define LOGLEVEL_INFO   2 /*!< 信息 */
+#define LOGLEVEL_WARN   3 /*!< 警告 */
+#define LOGLEVEL_ERROR  4 /*!< 错误 */
+#define LOGLEVEL_FATAL  5 /*!<  致命错误*/
 
-#define ASL_LOGLEVEL_NONE   6 /*!< 无 */
+#define LOGLEVEL_NONE   6 /*!< 无 */
+
 
 /**
  * @brief 写日志
 */
 
-#define asl_log_print(level, fmt, ...) \
-    asl_log_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
+
+#define logcpp_print(level, fmt, ...) \
+    logcpp_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
 
 #define Debug(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
 #define Info(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_INFO, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_INFO, fmt, ##__VA_ARGS__)
 #define Warn(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_WARN, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_WARN, fmt, ##__VA_ARGS__)
 #define Error(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
 #define Fatal(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
 #define Trace(fmt, ...) \
-	asl_log_print(ASL_LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
+	logcpp_print(LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
 
 
 /**
@@ -60,32 +70,40 @@ extern "C" {
  * @param fmt 格式化文本
  */
 LOG_API void
-asl_log_write(int level, const char* file, int line, const char* func,  const char* fmt, ...);
+logcpp_write(int level, const char* file, int line, const char* func,  const char* fmt, ...);
 
 
 
 /**
  * @brief 日志初始化
  * @param moudle 服务模块名称
+ * @param enable 日志开关 1 为开，0为关
+ * @param level 日志等级
+ * @param mode 输出模式 1为文件模式，0为控制台模式，
+ * @param files_path 日志文件存储路径，填NULL则默认为“/var/log/<moudle>”
+ * @param rotation_count 滚动计数，滚动文件在滚动周期内保存的最大数量，大于0，填0则默认为3
+ * @param rotation_size 滚动大小：日志文件滚动分割的大小，单位（MB）填0则默认为100
+ * @param rotation_period 滚动周期：目前只支持“daily"
+ * @param compression 日志压缩：1表示压缩，0表示不压缩
  * @return 成功true, 失败false
  */
 LOG_API bool
-InitLog(char* module,
-        char* enable,
-        char* level,
-        char* mode,
-        char* files_path,
+InitLog(const char* module,
+        int enable,
+        int level,
+        int mode,
+        const char* files_path,
         int rotation_count,
         int rotation_size,
-        char* rotation_period,
-        char* compression);
+        int rotation_period,
+        int compression);
 
 
 /**
  * @brief 反日志初始化
  * @return 成功true, 失败false
  */
-LOG_API bool
+LOG_API void
 UnInitLog();
 
 

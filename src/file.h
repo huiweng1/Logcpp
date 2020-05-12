@@ -12,7 +12,7 @@
 #include "log.h"
 using namespace std;
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     struct asl_file_ctx_t;
     struct asl_filefinder_ctx_t;
     struct asl_pidfile_ctx_t;

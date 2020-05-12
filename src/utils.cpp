@@ -14,7 +14,7 @@
 #endif
 #include <assert.h>
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     NoCreatable::NoCreatable() {
     }
 

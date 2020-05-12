@@ -11,7 +11,7 @@
 #  include <sys/time.h>
 #endif
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     Time::Time() : m_s64MicrosecTime(0) {
     }
 

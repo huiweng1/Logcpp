@@ -10,7 +10,7 @@
 #include <thread>
 #include <condition_variable>
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     struct asl_rwlock_ctx_t;
     struct asl_semaphore_ctx_t;
     struct asl_thread_pool_ctx_t;

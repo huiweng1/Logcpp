@@ -9,7 +9,7 @@
 #include <time.h>
 #include <string>
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
 /**
  * @brief 时间类
  */

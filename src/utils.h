@@ -43,7 +43,7 @@
 		return init_ret; \
 	} \
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     /**
      * @brief 取最大值
      * @return 返回最大值

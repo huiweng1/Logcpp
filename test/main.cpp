@@ -8,15 +8,15 @@ using namespace std;
 
 int main() {
 
-    char* module = "TTT";
-    char* enable = "yes";
-    char* level =  "DEBUG";
-    char* mode = "file";
-    char* files_path = "/home/wenghui/logFile";
+    const char* module = "TTT";
+    int enable = 1;
+    int level =  LOGLEVEL_DEBUG;
+    int mode = 1;
+    const char* files_path = "/home/wenghui/logFile";
     int rotation_count = 4;
     int rotation_size =  10;
-    char* rotation_period =  "daily";
-    char* compression = "yes";
+    int rotation_period =  daily;
+    int compression = 1;
 
     std::cout << "Hello, World!" << std::endl;
 
@@ -29,9 +29,11 @@ int main() {
              rotation_size,
              rotation_period,
              compression);
+
     while(1){
-        Debug("lllllhfghsddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
-    }
+        Trace("vvvvvv");
+        Info("sdsd");
+        Debug("lllllhfghsdddddd");
 
 
     return 0;

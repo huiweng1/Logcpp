@@ -26,7 +26,7 @@ using namespace std;
 #  include <fcntl.h>
 #endif
 
-namespace ASL_NAMESPACE {
+namespace LOGCPP_NAMESPACE {
     struct asl_file_ctx_t {
 #ifdef WINDOWS
         HANDLE ctx;
