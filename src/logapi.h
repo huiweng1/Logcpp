@@ -17,13 +17,6 @@ extern "C" {
 #define LOG_API
 #endif
 
-/**
- *  @brief 滚动周期
- */
- enum {
-     daily /*!< 以天为周期 */
- } ;
-
 
 
 /**
