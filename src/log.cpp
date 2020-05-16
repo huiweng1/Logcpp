@@ -148,18 +148,16 @@ namespace LOGCPP_NAMESPACE {
         char acPath[1024];
         Datetime dt = Datetime::GetLocalTime();
 
-        if (daily == output->rotation_period) {
-
-            sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
-                    dt.GetDay());
-            std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
-            if (!fout) {
-                return;
-            }
-            fout.write(log, strlen(log));
-            fout.close();
-
+        sprintf(acPath, "%s/%s_%4.4d-%2.2d-%2.2d.log", output->path, output->module, dt.GetYear(), dt.GetMonth(),
+                dt.GetDay());
+        std::ofstream fout(acPath, std::ofstream::app | std::ofstream::binary);
+        if (!fout) {
+            return;
         }
+        fout.write(log, strlen(log));
+        fout.close();
+
+
     }
 
 

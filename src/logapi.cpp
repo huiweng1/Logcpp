@@ -13,30 +13,13 @@
 #include <stdio.h>
 
 using namespace LOGCPP_NAMESPACE;
-static int ParseLogLevel(int Enable, int szLevel){
-    if( 0 == Enable){
+static int ParseLogLevel(int Enable, int szLevel) {
+    if (0 == Enable) {
         return LOGLEVEL_NONE;
-    }else {
+    } else {
         return szLevel;
     }
-
-//    if(strcasecmp(szLevel, "DEBUG") == 0) {
-//        return LOGLEVEL_DEBUG;
-//    } else if(strcasecmp(szLevel, "INFO") == 0) {
-//        return LOGLEVEL_INFO;
-//    } else if(strcasecmp(szLevel, "WARN") == 0) {
-//        return LOGLEVEL_WARN;
-//    } else if(strcasecmp(szLevel, "ERROR") == 0) {
-//        return LOGLEVEL_ERROR;
-//    } else if(strcasecmp(szLevel, "FATAL") == 0) {
-//        return LOGLEVEL_FATAL;
-//    } else if(strcasecmp(szLevel, "TRACE") == 0) {
-//        return LOGLEVEL_TRACE;
-//    }else {
-//        return LOGLEVEL_DEBUG;
-//    }
 }
-
 
 void logcpp_write(int level,  const char* file, int line, const char* func, const char* fmt, ...) {
     va_list args;
@@ -46,15 +29,11 @@ void logcpp_write(int level,  const char* file, int line, const char* func, cons
 }
 
 
-bool InitLog(const char* module,
-              int enable,
+bool InitLog(int enable,
+              const char* module,
               int level,
               int mode,
-              const char* files_path,
-              int rotation_count,
-              int rotation_size,
-              int rotation_period,
-              int compression){
+              const char* files_path){
 
     if(YES != enable && NO != enable){
        cout << "enable setting error" << endl;
@@ -68,11 +47,6 @@ bool InitLog(const char* module,
         cout << "mode setting error" << endl;
         return false;
     }
-    if(daily != rotation_period){
-        cout << "rotation_period setting error" << endl;
-        return false;
-
-    }
 
     if(files_path == NULL){
        string path = "/var/log/" + (string)module;
@@ -80,22 +54,6 @@ bool InitLog(const char* module,
        files_path = new char[len + 1];
        strcpy((char*)files_path, path.c_str());
 
-    }
-
-    if(YES != compression && NO != compression){
-        cout << "compression setting error" << endl;
-    }
-    if(rotation_count < 0){
-        cout << "rotation_count setting error" << endl;
-        return false;
-    }else if(rotation_count == 0){
-        rotation_count = 3;
-    }
-    if(rotation_size < 0){
-        cout << "rotation_size setting error" << endl;
-        return false;
-    }else if(rotation_size == 0){
-        rotation_size = 100;
     }
 
     if(logcpp_init() < 0) {
@@ -120,13 +78,6 @@ bool InitLog(const char* module,
         opts[cnt].type = ALOT_FILE;
         opts[cnt].level = log_level;
         strcpy(opts[cnt].path, files_path);
-        opts[cnt].rotation_count = rotation_count;
-        opts[cnt].rotation_size = rotation_size;
-        opts[cnt].rotation_period = rotation_period;
-        opts[cnt].compression = compression;
-//        strcpy(opts[cnt].rotation_period, rotation_period);
-//        strcpy(opts[cnt].compression, compression);
-
         ++cnt;
         Directory::MakeDirPath(files_path);
     }

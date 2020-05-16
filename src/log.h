@@ -52,12 +52,6 @@ namespace LOGCPP_NAMESPACE {
         logcpp_output_proc_t output_proc;  /*!< 自定义输出函数(仅自定义输出) */
         int level;                      	/*!< 日志等级 */
         char module[1024];                  /*!< 模块名称 */
-        int rotation_count;
-        int rotation_size;
-//        char rotation_period[1024];
-//        char compression[1024];
-        int rotation_period;
-        int compression;
     } logcpp_output_t;
 
 

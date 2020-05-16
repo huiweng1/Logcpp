@@ -76,27 +76,19 @@ logcpp_write(int level, const char* file, int line, const char* func,  const cha
 
 /**
  * @brief 日志初始化
- * @param moudle 服务模块名称
  * @param enable 日志开关 1 为开，0为关
+ * @param moudle 服务模块名称
  * @param level 日志等级
  * @param mode 输出模式 1为文件模式，0为控制台模式，
  * @param files_path 日志文件存储路径，填NULL则默认为“/var/log/<moudle>”
- * @param rotation_count 滚动计数，滚动文件在滚动周期内保存的最大数量，大于0，填0则默认为3
- * @param rotation_size 滚动大小：日志文件滚动分割的大小，单位（MB）填0则默认为100
- * @param rotation_period 滚动周期：目前只支持“daily"
- * @param compression 日志压缩：1表示压缩，0表示不压缩
  * @return 成功true, 失败false
  */
 LOG_API bool
-InitLog(const char* module,
-        int enable,
+InitLog(int enable,
+        const char* module,
         int level,
         int mode,
-        const char* files_path,
-        int rotation_count,
-        int rotation_size,
-        int rotation_period,
-        int compression);
+        const char* files_path);
 
 
 /**
