@@ -1,4 +1,3 @@
-
 /**
  * @file logapi.h
  * @brief 日志模块调用接口
@@ -20,17 +19,14 @@ extern "C" {
 /**
 * @brief 日志开关
 */
-
 #define ENABLE_NO   0  /*!< 日志开 */
 #define ENABLE_YES  1  /*!< 日志关 */
 
 /**
  * @brief 日志输出模式
  */
-
 #define MODE_CONSOLE  0  /*!< 控制台输出 */
 #define MODE_FILE     1  /*!< 文件输出 */
-
 
 /**
 * @brief 日志等级
@@ -47,12 +43,16 @@ extern "C" {
 
 
 /**
- * @brief 写日志,该函数为内部使用，不建议用户使用
+ * @brief 宏为内部使用, 不建议用户使用
 */
-
 #define logcpp_print(level, fmt, ...) \
     logcpp_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
 
+/**
+ * @brief 写日志
+ */
+#define Trace(fmt, ...) \
+    logcpp_print(LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
 #define Debug(fmt, ...) \
     logcpp_print(LOGLEVEL_DEBUG, fmt, ##__VA_ARGS__)
 #define Info(fmt, ...) \
@@ -63,28 +63,19 @@ extern "C" {
     logcpp_print(LOGLEVEL_ERROR, fmt, ##__VA_ARGS__)
 #define Fatal(fmt, ...) \
     logcpp_print(LOGLEVEL_FATAL, fmt, ##__VA_ARGS__)
-#define Trace(fmt, ...) \
-    logcpp_print(LOGLEVEL_TRACE, fmt, ##__VA_ARGS__)
-
 
 /**
- * @brief 打印日志,该函数为内部使用，不建议用户使用
- * @param level 日志等级
- * @param file 代码文件
- * @param line 代码行
- * @param fmt 格式化文本
+ * @brief 打印日志, 该函数为内部使用, 不建议用户使用
  */
 LOG_API void
 logcpp_write(int level, const char *file, int line, const char *func, const char *fmt, ...);
 
-
-
 /**
  * @brief 日志初始化
- * @param enable 日志开关,参数参见 ENABLE*
- * @param moudle 服务模块名称
- * @param level 日志等级,参数参见 LOGLEVEL*
- * @param mode 输出模式,参数参见 MODE*
+ * @param enable 日志开关, 参数参见 ENABLE_*
+ * @param module 服务模块名称
+ * @param level 日志等级, 参数参见 LOGLEVEL_*
+ * @param mode 输出模式, 参数参见 MODE_*
  * @param files_path 日志文件存储路径
  * @return 成功0, 失败-1
  */
@@ -95,13 +86,11 @@ InitLog(int enable,
         int mode,
         const char *files_path);
 
-
 /**
  * @brief 日志反初始化
  */
 LOG_API void
 UnInitLog();
-
 
 #ifdef __cplusplus
 }
