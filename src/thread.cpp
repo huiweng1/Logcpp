@@ -5,10 +5,12 @@
 
 #include "thread.h"
 #include <cassert>
+
 #ifdef WINDOWS
 #  include <windows.h>
 #  include <process.h>
 #else
+
 #  include <signal.h>
 #  include <sys/prctl.h>
 #  include <unistd.h>
@@ -16,7 +18,9 @@
 #  include <sys/time.h>
 #  include <pthread.h>
 #  include <semaphore.h>
+
 #endif
+
 #include "utils_inc.h"
 #include "time.h"
 
@@ -31,9 +35,9 @@ namespace LOGCPP_NAMESPACE {
     struct asl_rwlock_ctx_t {
 #ifdef WINDOWS
         volatile LONG count;
-		volatile LONG direct;
-		HANDLE finish_event;
-		CRITICAL_SECTION start_lock;
+        volatile LONG direct;
+        HANDLE finish_event;
+        CRITICAL_SECTION start_lock;
 #else
         pthread_rwlock_t mtx;
 #endif
@@ -43,168 +47,158 @@ namespace LOGCPP_NAMESPACE {
 #ifdef WINDOWS
         HANDLE handle;
 #else
-        sem_t* sem;
+        sem_t *sem;
 #endif
     };
 
     struct asl_thread_pool_ctx_t {
-        bool bWorkerThreadRun;				///< 工作线程控制变量
-        ThreadPtr_t pThread;				///< 线程类指针
-        Timer tFreeTimer;					///< 释放计时器
-        Semaphore semThreadSem;				///< 线程同步信号量
-        ThreadPool::FuncTaskProc_t funTaskProc;	///< 任务处理函数
+        bool bWorkerThreadRun;                ///< 工作线程控制变量
+        ThreadPtr_t pThread;                ///< 线程类指针
+        Timer tFreeTimer;                    ///< 释放计时器
+        Semaphore semThreadSem;                ///< 线程同步信号量
+        ThreadPool::FuncTaskProc_t funTaskProc;    ///< 任务处理函数
     };
 
 
-    RWLock::RWLock()
-    {
-        m_hMutex = (asl_rwlock_ctx_t*)malloc(sizeof(asl_rwlock_ctx_t));
+    RWLock::RWLock() {
+        m_hMutex = (asl_rwlock_ctx_t *) malloc(sizeof(asl_rwlock_ctx_t));
 #ifdef WINDOWS
         m_hMutex->count = 0;
-		m_hMutex->direct = 0;
-		m_hMutex->finish_event = CreateEvent(NULL, FALSE, FALSE, NULL);
-		InitializeCriticalSection(&m_hMutex->start_lock);
+        m_hMutex->direct = 0;
+        m_hMutex->finish_event = CreateEvent(NULL, FALSE, FALSE, NULL);
+        InitializeCriticalSection(&m_hMutex->start_lock);
 #else
         pthread_rwlock_init(&m_hMutex->mtx, NULL);
 #endif
     }
 
-    RWLock::~RWLock()
-    {
+    RWLock::~RWLock() {
 #ifndef WINDOWS
         pthread_rwlock_destroy(&m_hMutex->mtx);
 #else
         assert(m_hMutex->count == 0);
-		CloseHandle(m_hMutex->finish_event);
-		DeleteCriticalSection(&m_hMutex->start_lock);
+        CloseHandle(m_hMutex->finish_event);
+        DeleteCriticalSection(&m_hMutex->start_lock);
 #endif
         free(m_hMutex);
     }
 
-    void RWLock::ReadLock()
-    {
+    void RWLock::ReadLock() {
 #ifndef WINDOWS
         pthread_rwlock_rdlock(&m_hMutex->mtx);
 #else
         EnterCriticalSection(&m_hMutex->start_lock);
-		while(m_hMutex->count > 0 && m_hMutex->direct != 0)
-		{
-			WaitForSingleObject(m_hMutex->finish_event, INFINITE);
-		}
-		m_hMutex->direct = 0;
-		InterlockedIncrement(&m_hMutex->count);
-		LeaveCriticalSection(&m_hMutex->start_lock);
+        while(m_hMutex->count > 0 && m_hMutex->direct != 0)
+        {
+            WaitForSingleObject(m_hMutex->finish_event, INFINITE);
+        }
+        m_hMutex->direct = 0;
+        InterlockedIncrement(&m_hMutex->count);
+        LeaveCriticalSection(&m_hMutex->start_lock);
 #endif
     }
 
-    bool RWLock::TryReadLock()
-    {
+    bool RWLock::TryReadLock() {
 #ifndef WINDOWS
         return pthread_rwlock_tryrdlock(&m_hMutex->mtx) == 0;
 #else
         EnterCriticalSection(&m_hMutex->start_lock);
-		if(m_hMutex->count > 0 && m_hMutex->direct != 0)
-		{
-			LeaveCriticalSection(&m_hMutex->start_lock);
-			return false;
-		}
-		m_hMutex->direct = 0;
-		InterlockedIncrement(&m_hMutex->count);
-		LeaveCriticalSection(&m_hMutex->start_lock);
+        if(m_hMutex->count > 0 && m_hMutex->direct != 0)
+        {
+            LeaveCriticalSection(&m_hMutex->start_lock);
+            return false;
+        }
+        m_hMutex->direct = 0;
+        InterlockedIncrement(&m_hMutex->count);
+        LeaveCriticalSection(&m_hMutex->start_lock);
 
-		return true;
+        return true;
 #endif
     }
 
-    void RWLock::ReadUnlock()
-    {
+    void RWLock::ReadUnlock() {
 #ifndef WINDOWS
         pthread_rwlock_unlock(&m_hMutex->mtx);
 #else
         assert(m_hMutex->count > 0);
-		assert(m_hMutex->direct == 0);
-		InterlockedDecrement(&m_hMutex->count);
-		SetEvent(m_hMutex->finish_event);
+        assert(m_hMutex->direct == 0);
+        InterlockedDecrement(&m_hMutex->count);
+        SetEvent(m_hMutex->finish_event);
 #endif
     }
 
-    void RWLock::WriteLock()
-    {
+    void RWLock::WriteLock() {
 #ifndef WINDOWS
         pthread_rwlock_wrlock(&m_hMutex->mtx);
 #else
         EnterCriticalSection(&m_hMutex->start_lock);
-		while(m_hMutex->count > 0 && m_hMutex->direct != 1)
-		{
-			WaitForSingleObject(m_hMutex->finish_event, INFINITE);
-		}
-		m_hMutex->direct = 1;
-		InterlockedIncrement(&m_hMutex->count);
-		LeaveCriticalSection(&m_hMutex->start_lock);
+        while(m_hMutex->count > 0 && m_hMutex->direct != 1)
+        {
+            WaitForSingleObject(m_hMutex->finish_event, INFINITE);
+        }
+        m_hMutex->direct = 1;
+        InterlockedIncrement(&m_hMutex->count);
+        LeaveCriticalSection(&m_hMutex->start_lock);
 #endif
     }
 
-    bool RWLock::TryWriteLock()
-    {
+    bool RWLock::TryWriteLock() {
 #ifndef WINDOWS
         return pthread_rwlock_trywrlock(&m_hMutex->mtx) == 0;
 #else
         EnterCriticalSection(&m_hMutex->start_lock);
-		if(m_hMutex->count > 0 && m_hMutex->direct != 1)
-		{
-			LeaveCriticalSection(&m_hMutex->start_lock);
-			return false;
-		}
-		m_hMutex->direct = 1;
-		InterlockedIncrement(&m_hMutex->count);
-		LeaveCriticalSection(&m_hMutex->start_lock);
+        if(m_hMutex->count > 0 && m_hMutex->direct != 1)
+        {
+            LeaveCriticalSection(&m_hMutex->start_lock);
+            return false;
+        }
+        m_hMutex->direct = 1;
+        InterlockedIncrement(&m_hMutex->count);
+        LeaveCriticalSection(&m_hMutex->start_lock);
 
-		return true;
+        return true;
 #endif
     }
 
-    void RWLock::WriteUnlock()
-    {
+    void RWLock::WriteUnlock() {
 #ifndef WINDOWS
         pthread_rwlock_unlock(&m_hMutex->mtx);
 #else
         assert(m_hMutex->count > 0);
-		assert(m_hMutex->direct == 1);
-		InterlockedDecrement(&m_hMutex->count);
-		SetEvent(m_hMutex->finish_event);
+        assert(m_hMutex->direct == 1);
+        InterlockedDecrement(&m_hMutex->count);
+        SetEvent(m_hMutex->finish_event);
 #endif
     }
 
 
-    Semaphore::Semaphore(int init_count)
-    {
-        m_hSem = (asl_semaphore_ctx_t*)malloc(sizeof(asl_semaphore_ctx_t));
+    Semaphore::Semaphore(int init_count) {
+        m_hSem = (asl_semaphore_ctx_t *) malloc(sizeof(asl_semaphore_ctx_t));
 #ifdef WINDOWS
         m_hSem->handle = CreateSemaphore(NULL, init_count, 0x7FFFFFFF, NULL);
-		assert(m_hSem->handle != INVALID_HANDLE_VALUE);
+        assert(m_hSem->handle != INVALID_HANDLE_VALUE);
 #elif APPLE
         for(int i = 0; i < 100; ++i)
-		{
-			char acBuffer[32] = {0};
-			for(int j = 0; j < 15; ++j)
-			{
-				sprintf(acBuffer + 2 * j, "%X", (int)(uint8_t)rand());
-			}
-			m_hSem->sem = sem_open(acBuffer, O_CREAT, 0644, init_count);
-			if(m_hSem->sem != NULL)
-			{
-				break;
-			}
-		}
-		assert(m_hSem->sem != NULL);
+        {
+            char acBuffer[32] = {0};
+            for(int j = 0; j < 15; ++j)
+            {
+                sprintf(acBuffer + 2 * j, "%X", (int)(uint8_t)rand());
+            }
+            m_hSem->sem = sem_open(acBuffer, O_CREAT, 0644, init_count);
+            if(m_hSem->sem != NULL)
+            {
+                break;
+            }
+        }
+        assert(m_hSem->sem != NULL);
 #else
         m_hSem->sem = new sem_t;
         sem_init(m_hSem->sem, 0, init_count);
 #endif
     }
 
-    Semaphore::~Semaphore()
-    {
+    Semaphore::~Semaphore() {
 #ifdef WINDOWS
         CloseHandle(m_hSem->handle);
 #elif APPLE
@@ -217,8 +211,7 @@ namespace LOGCPP_NAMESPACE {
         free(m_hSem);
     }
 
-    bool Semaphore::Wait()
-    {
+    bool Semaphore::Wait() {
 #ifdef WINDOWS
         return WaitForSingleObject(m_hSem->handle, -1) == WAIT_OBJECT_0;
 #else
@@ -226,8 +219,7 @@ namespace LOGCPP_NAMESPACE {
 #endif
     }
 
-    bool Semaphore::TryWait()
-    {
+    bool Semaphore::TryWait() {
 #ifdef WINDOWS
         return WaitForSingleObject(m_hSem->handle, 0) == WAIT_OBJECT_0;
 #else
@@ -235,10 +227,8 @@ namespace LOGCPP_NAMESPACE {
 #endif
     }
 
-    bool Semaphore::TimedWait(int timeout)
-    {
-        if(timeout < 0)
-        {
+    bool Semaphore::TimedWait(int timeout) {
+        if (timeout < 0) {
             return Wait();
         }
 
@@ -246,15 +236,14 @@ namespace LOGCPP_NAMESPACE {
         return WaitForSingleObject(m_hSem->handle, timeout) == WAIT_OBJECT_0;
 #elif APPLE
         assert(false);
-		return false;
+        return false;
 #else
-        timespec ts = { timeout / 1000, timeout % 1000 * 1000000 };
+        timespec ts = {timeout / 1000, timeout % 1000 * 1000000};
         return sem_timedwait(m_hSem->sem, &ts) == 0;
 #endif
     }
 
-    bool Semaphore::Post()
-    {
+    bool Semaphore::Post() {
 #ifdef WINDOWS
         return ReleaseSemaphore(m_hSem->handle, 1, NULL) != FALSE;
 #else
@@ -267,14 +256,14 @@ namespace LOGCPP_NAMESPACE {
     }
 
     Thread::Thread(std::function<void()> proc, const std::string name)
-            : m_strName(name), m_hThread([proc, name](){
+            : m_strName(name), m_hThread([proc, name]() {
 #ifdef LINUX
-        #  if ASL_USE_PRCTL
-			if(name != "") {
-				char buf[20] = {0};
-				strncpy(buf, name.c_str(), sizeof(buf) - 1);
-				prctl(PR_SET_NAME, (unsigned long)buf);
-			}
+#  if ASL_USE_PRCTL
+        if(name != "") {
+            char buf[20] = {0};
+            strncpy(buf, name.c_str(), sizeof(buf) - 1);
+            prctl(PR_SET_NAME, (unsigned long)buf);
+        }
 #  endif
 #endif
         proc();
@@ -285,7 +274,7 @@ namespace LOGCPP_NAMESPACE {
 #ifdef WINDOWS
         ::Sleep(timeout);
 #else
-        struct timespec ts = { timeout / 1000, timeout % 1000 * 1000 * 1000};
+        struct timespec ts = {timeout / 1000, timeout % 1000 * 1000 * 1000};
         nanosleep(&ts, NULL);
 #endif
     }
@@ -307,7 +296,7 @@ namespace LOGCPP_NAMESPACE {
     }
 
     void ThreadGroup::AddThread(ThreadPtr_t thread) {
-        if(thread) {
+        if (thread) {
             AutoLocker<Mutex> locker(m_mtxThreadsLock);
             m_lstThreads.push_back(thread);
         }
@@ -315,8 +304,8 @@ namespace LOGCPP_NAMESPACE {
 
     void ThreadGroup::RemoveThread(ThreadPtr_t thread) {
         AutoLocker<Mutex> locker(m_mtxThreadsLock);
-        for(size_t i = 0; i < m_lstThreads.size(); ++i) {
-            if(thread == m_lstThreads[i]) {
+        for (size_t i = 0; i < m_lstThreads.size(); ++i) {
+            if (thread == m_lstThreads[i]) {
                 m_lstThreads.erase(m_lstThreads.begin() + i);
                 break;
             }
@@ -327,8 +316,8 @@ namespace LOGCPP_NAMESPACE {
         ThreadPtr_t pTemp;
         {
             AutoLocker<Mutex> locker(m_mtxThreadsLock);
-            for(size_t i = 0; i < m_lstThreads.size(); ++i) {
-                if(m_lstThreads[i] == thread) {
+            for (size_t i = 0; i < m_lstThreads.size(); ++i) {
+                if (m_lstThreads[i] == thread) {
                     pTemp = m_lstThreads[i];
                     m_lstThreads.erase(m_lstThreads.begin() + i);
                     break;
@@ -336,8 +325,8 @@ namespace LOGCPP_NAMESPACE {
             }
         }
 
-        if(pTemp) {
-            if(pTemp->Joinable()) {
+        if (pTemp) {
+            if (pTemp->Joinable()) {
                 pTemp->Join();
             }
         }
@@ -351,8 +340,8 @@ namespace LOGCPP_NAMESPACE {
             m_lstThreads.clear();
         }
 
-        for(size_t i = 0; i < lstThreads.size(); ++i) {
-            if(lstThreads[i]->Joinable()) {
+        for (size_t i = 0; i < lstThreads.size(); ++i) {
+            if (lstThreads[i]->Joinable()) {
                 lstThreads[i]->Join();
             }
         }
@@ -360,8 +349,8 @@ namespace LOGCPP_NAMESPACE {
 
     bool ThreadGroup::IsThreadIn(ThreadPtr_t thread) {
         AutoLocker<Mutex> locker(m_mtxThreadsLock);
-        for(size_t i = 0; i < m_lstThreads.size(); ++i) {
-            if(thread == m_lstThreads[i]) {
+        for (size_t i = 0; i < m_lstThreads.size(); ++i) {
+            if (thread == m_lstThreads[i]) {
                 return true;
             }
         }
@@ -380,8 +369,8 @@ namespace LOGCPP_NAMESPACE {
         m_nMaxThreadNum = max_thread_num;
 
         m_pFreeThreadSem = new Semaphore(m_nMaxThreadNum);
-        ThreadContext_t* pContext = _AllocThreadContext();
-        if(!pContext) {
+        ThreadContext_t *pContext = _AllocThreadContext();
+        if (!pContext) {
             Release();
             return false;
         }
@@ -394,7 +383,7 @@ namespace LOGCPP_NAMESPACE {
     void ThreadPool::Release() {
         m_mtxFreeThreadListLock.Lock();
         m_bWorking = false;
-        for(size_t i = 0; i < m_lstFreeThreadList.size(); ++i) {
+        for (size_t i = 0; i < m_lstFreeThreadList.size(); ++i) {
             m_lstFreeThreadList[i]->bWorkerThreadRun = false;
             m_lstFreeThreadList[i]->semThreadSem.Post();
         }
@@ -402,29 +391,29 @@ namespace LOGCPP_NAMESPACE {
         m_tgThreadGroup.DeleteAll();
 
         m_mtxFreeThreadListLock.Lock();
-        while(!m_lstFreeThreadList.empty()) {
+        while (!m_lstFreeThreadList.empty()) {
             delete m_lstFreeThreadList.front();
             m_lstFreeThreadList.pop_front();
         }
         m_mtxFreeThreadListLock.Unlock();
 
-        if(m_pFreeThreadSem != NULL) {
+        if (m_pFreeThreadSem != NULL) {
             delete m_pFreeThreadSem;
             m_pFreeThreadSem = NULL;
         }
     }
 
     bool ThreadPool::Exec(FuncTaskProc_t proc, int timeout) {
-        if(!m_bWorking) {
+        if (!m_bWorking) {
             return false;
         }
 
-        if(!m_pFreeThreadSem->TimedWait(timeout)) {
+        if (!m_pFreeThreadSem->TimedWait(timeout)) {
             return false;
         }
 
-        ThreadContext_t* pContext = _AllocThreadContext();
-        if(pContext == NULL) {
+        ThreadContext_t *pContext = _AllocThreadContext();
+        if (pContext == NULL) {
             m_pFreeThreadSem->Post();
             return false;
         }
@@ -435,12 +424,12 @@ namespace LOGCPP_NAMESPACE {
         return true;
     }
 
-    void ThreadPool::_WorkerThreadProc(ThreadContext_t* context) {
+    void ThreadPool::_WorkerThreadProc(ThreadContext_t *context) {
         assert(context != NULL);
 
-        while(context->bWorkerThreadRun) {
+        while (context->bWorkerThreadRun) {
             context->semThreadSem.Wait();
-            if(context->bWorkerThreadRun) {
+            if (context->bWorkerThreadRun) {
                 context->funTaskProc();
                 _FreeThreadContext(context);
                 m_pFreeThreadSem->Post();
@@ -448,21 +437,21 @@ namespace LOGCPP_NAMESPACE {
         }
     }
 
-    ThreadPool::ThreadContext_t* ThreadPool::_AllocThreadContext() {
-        ThreadContext_t* pContext = NULL;
+    ThreadPool::ThreadContext_t *ThreadPool::_AllocThreadContext() {
+        ThreadContext_t *pContext = NULL;
         m_mtxFreeThreadListLock.Lock();
-        if(!m_lstFreeThreadList.empty()) {
+        if (!m_lstFreeThreadList.empty()) {
             pContext = m_lstFreeThreadList.front();
             m_lstFreeThreadList.pop_front();
         }
         _ReleaseFreeThreads();
         m_mtxFreeThreadListLock.Unlock();
 
-        if(pContext == NULL) {
+        if (pContext == NULL) {
             pContext = new ThreadContext_t();
             pContext->bWorkerThreadRun = true;
             pContext->pThread = m_tgThreadGroup.CreateThread(std::bind(&ThreadPool::_WorkerThreadProc, this, pContext));
-            if(pContext->pThread == NULL) {
+            if (pContext->pThread == NULL) {
                 delete pContext;
                 return NULL;
             }
@@ -471,12 +460,12 @@ namespace LOGCPP_NAMESPACE {
         return pContext;
     }
 
-    void ThreadPool::_FreeThreadContext(ThreadContext_t* context) {
+    void ThreadPool::_FreeThreadContext(ThreadContext_t *context) {
         assert(context != NULL);
 
         m_mtxFreeThreadListLock.Lock();
         _ReleaseFreeThreads();
-        if(!m_bWorking) {
+        if (!m_bWorking) {
             context->bWorkerThreadRun = false;
             context->semThreadSem.Post();
         }
@@ -486,9 +475,9 @@ namespace LOGCPP_NAMESPACE {
     }
 
     void ThreadPool::_ReleaseFreeThreads() {
-        while(!m_lstFreeThreadList.empty()) {
-            ThreadContext_t* pContext = m_lstFreeThreadList.back();
-            if(pContext->tFreeTimer.MillisecTime() > 30000) {
+        while (!m_lstFreeThreadList.empty()) {
+            ThreadContext_t *pContext = m_lstFreeThreadList.back();
+            if (pContext->tFreeTimer.MillisecTime() > 30000) {
                 pContext->bWorkerThreadRun = false;
                 pContext->semThreadSem.Post();
                 m_tgThreadGroup.DeleteThread(pContext->pThread);

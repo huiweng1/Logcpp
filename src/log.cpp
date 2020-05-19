@@ -24,7 +24,7 @@ namespace LOGCPP_NAMESPACE {
     static int g_module_min_level = 0;
     static Mutex g_loggers_lock;
 
-    static const char* g_szLogLevelStrings[] = {
+    static const char *g_szLogLevelStrings[] = {
             "all",
             "debug",
             "info",
@@ -38,17 +38,17 @@ namespace LOGCPP_NAMESPACE {
     /**
      * @brief 标准输出
      */
-    static void _asl_log_std_output(logcpp_output_t* output, int level, const char* log);
+    static void _asl_log_std_output(logcpp_output_t *output, int level, const char *log);
 
     /**
      * @brief 文件输出
      */
-    static void _asl_log_file_output(logcpp_output_t* output, int level, const char* log);
+    static void _asl_log_file_output(logcpp_output_t *output, int level, const char *log);
 
     /**
      * @brief 自定义输出
      */
-    static void _asl_log_custom_output(logcpp_output_t* output, int level, const char* log);
+    static void _asl_log_custom_output(logcpp_output_t *output, int level, const char *log);
 
 
     int logcpp_init() {
@@ -68,25 +68,25 @@ namespace LOGCPP_NAMESPACE {
     void logcpp_release() {
     }
 
-    void logcpp_config(const logcpp_output_t* outputs, int output_num) {
+    void logcpp_config(const logcpp_output_t *outputs, int output_num) {
         AutoLocker<Mutex> lock(g_loggers_lock);
 
         g_output_num = ASL_MIN(output_num, ASL_LOG_MAX_OUTPUT_NUM);
         memcpy(g_outputs, outputs, g_output_num * sizeof(logcpp_output_t));
 
         g_module_min_level = LOGLEVEL_NONE;
-        for(int i = 0; i < g_output_num; ++i) {
-            if(g_outputs[i].level < g_module_min_level) {
+        for (int i = 0; i < g_output_num; ++i) {
+            if (g_outputs[i].level < g_module_min_level) {
                 g_module_min_level = g_outputs[i].level;
             }
         }
     }
 
-    void logcpp_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args) {
-        const char* p1, *p2, *p;
+    void logcpp_write2(int level, const char *file, int line, const char *func, const char *fmt, va_list args) {
+        const char *p1, *p2, *p;
         int tid, pid;
 
-        if(level < g_module_min_level) {
+        if (level < g_module_min_level) {
             return;
         }
 
@@ -107,20 +107,20 @@ namespace LOGCPP_NAMESPACE {
             snprintf(acBuffer, ASL_LOG_MAX_LENGTH - 4, "%4.4d-%2.2d-%2.2d %2.2d:%2.2d:%2.2d %s: %s(%d:%d) %s:%d %s: ",
                      dt.GetYear(), dt.GetMonth(), dt.GetDay(), dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
                      g_szLogLevelStrings[level], g_outputs[0].module, pid, tid, p, line, func);
-            len = (int)strlen(acBuffer);
+            len = (int) strlen(acBuffer);
             vsnprintf(acBuffer + len, ASL_LOG_MAX_LENGTH - 4 - len, fmt, args);
-            len = (int)strlen(acBuffer);
+            len = (int) strlen(acBuffer);
             strcpy(acBuffer + len, "\n");
-            len = (int)strlen(acBuffer);
+            len = (int) strlen(acBuffer);
 
             g_loggers_lock.Lock();
-            for(i = 0; i < g_output_num; ++i) {
+            for (i = 0; i < g_output_num; ++i) {
                 int level_cfg = g_outputs[i].level;
-                if(level < level_cfg) {
+                if (level < level_cfg) {
                     continue;
                 }
 
-                switch(g_outputs[i].type) {
+                switch (g_outputs[i].type) {
                     case ALOT_STDOUT:
                         _asl_log_std_output(&g_outputs[i], level, acBuffer);
                         break;
@@ -135,15 +135,15 @@ namespace LOGCPP_NAMESPACE {
                 }
             }
             g_loggers_lock.Unlock();
-        } while(false);
+        } while (false);
     }
 
 
-    static void _asl_log_std_output(logcpp_output_t* output, int level, const char* log) {
+    static void _asl_log_std_output(logcpp_output_t *output, int level, const char *log) {
         printf("%s", log);
     }
 
-    static void _asl_log_file_output(logcpp_output_t* output, int level, const char* log) {
+    static void _asl_log_file_output(logcpp_output_t *output, int level, const char *log) {
 
         char acPath[1024];
         Datetime dt = Datetime::GetLocalTime();
@@ -161,8 +161,8 @@ namespace LOGCPP_NAMESPACE {
     }
 
 
-    static void _asl_log_custom_output(logcpp_output_t* output, int level, const char* log){
-        if(output->output_proc) {
+    static void _asl_log_custom_output(logcpp_output_t *output, int level, const char *log) {
+        if (output->output_proc) {
             output->output_proc(level, log);
         }
     }

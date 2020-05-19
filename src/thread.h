@@ -20,11 +20,14 @@ namespace LOGCPP_NAMESPACE {
         public:
             null_mutex() {
             }
+
             void lock() {
             }
+
             bool try_lock() {
                 return true;
             }
+
             void unlock() {
             }
         };
@@ -33,7 +36,7 @@ namespace LOGCPP_NAMESPACE {
     /**
      * @brief 临界区模板
      */
-    template <class T>
+    template<class T>
     class MutexImpl : public NoCopyable {
     public:
         MutexImpl() {
@@ -68,10 +71,11 @@ namespace LOGCPP_NAMESPACE {
          * @brief 获取上下文
          * @return 返回上下文
          */
-        T& GetHandle() {
+        T &GetHandle() {
             return m_hMutex;
         }
-        const T& GetHandle() const {
+
+        const T &GetHandle() const {
             return m_hMutex;
         }
 
@@ -85,10 +89,10 @@ namespace LOGCPP_NAMESPACE {
     /**
      * @brief 自动锁
      */
-    template <class T>
+    template<class T>
     class AutoLocker : public NoCopyable, public std::unique_lock<typename T::BaseType> {
     public:
-        AutoLocker(T& lock) : std::unique_lock<typename T::BaseType>(lock.GetHandle()) {
+        AutoLocker(T &lock) : std::unique_lock<typename T::BaseType>(lock.GetHandle()) {
         }
     };
 
@@ -98,6 +102,7 @@ namespace LOGCPP_NAMESPACE {
     class RWLock : public NoCopyable {
     public:
         RWLock();
+
         ~RWLock();
 
     public:
@@ -134,7 +139,7 @@ namespace LOGCPP_NAMESPACE {
         void WriteUnlock();
 
     private:
-        asl_rwlock_ctx_t* m_hMutex; ///< 临界区句柄
+        asl_rwlock_ctx_t *m_hMutex; ///< 临界区句柄
     };
 
     /**
@@ -144,6 +149,7 @@ namespace LOGCPP_NAMESPACE {
     public:
         NullRWLock() {
         }
+
         ~NullRWLock() {
         }
 
@@ -192,35 +198,37 @@ namespace LOGCPP_NAMESPACE {
     /**
      * @brief 读自动锁
      */
-    template <class MutexType>
+    template<class MutexType>
     class AutoReadLocker : public NoCopyable {
     public:
-        AutoReadLocker(MutexType& lock) : m_mtxLock(lock) {
+        AutoReadLocker(MutexType &lock) : m_mtxLock(lock) {
             m_mtxLock.ReadLock();
         }
+
         ~AutoReadLocker() {
             m_mtxLock.ReadUnlock();
         }
 
     private:
-        MutexType& m_mtxLock; ///< 临界区引用
+        MutexType &m_mtxLock; ///< 临界区引用
     };
 
     /**
      * @brief 写自动锁
      */
-    template <class MutexType>
+    template<class MutexType>
     class AutoWriteLocker : public NoCopyable {
     public:
-        AutoWriteLocker(MutexType& lock) : m_mtxLock(lock) {
+        AutoWriteLocker(MutexType &lock) : m_mtxLock(lock) {
             m_mtxLock.WriteLock();
         }
+
         ~AutoWriteLocker() {
             m_mtxLock.WriteUnlock();
         }
 
     private:
-        MutexType& m_mtxLock; ///< 临界区引用
+        MutexType &m_mtxLock; ///< 临界区引用
     };
 
     /**
@@ -229,6 +237,7 @@ namespace LOGCPP_NAMESPACE {
     class Conditional : public NoCopyable {
     public:
         Conditional();
+
         ~Conditional();
 
     public:
@@ -250,7 +259,7 @@ namespace LOGCPP_NAMESPACE {
          * @brief 等待条件变量
          * @param mtx 同步锁
          */
-        void Wait(AutoLocker<Mutex>& mtx) {
+        void Wait(AutoLocker<Mutex> &mtx) {
             m_hCond.wait(mtx);
         }
 
@@ -260,7 +269,7 @@ namespace LOGCPP_NAMESPACE {
          * @param timeout 毫秒超时时间
          * @return 返回执行结果
          */
-        bool TimedWait(AutoLocker<Mutex>& mtx, int timeout) {
+        bool TimedWait(AutoLocker<Mutex> &mtx, int timeout) {
             return m_hCond.wait_for(mtx, std::chrono::milliseconds(timeout)) != std::cv_status::timeout;
         }
 
@@ -274,6 +283,7 @@ namespace LOGCPP_NAMESPACE {
     class Semaphore : public NoCopyable {
     public:
         Semaphore(int init_count = 0);
+
         ~Semaphore();
 
     public:
@@ -303,7 +313,7 @@ namespace LOGCPP_NAMESPACE {
         bool Post();
 
     private:
-        asl_semaphore_ctx_t* m_hSem; ///< 信号量句柄
+        asl_semaphore_ctx_t *m_hSem; ///< 信号量句柄
     };
 
     /**
@@ -312,6 +322,7 @@ namespace LOGCPP_NAMESPACE {
     class Thread : public NoCopyable {
     public:
         Thread();
+
         Thread(std::function<void()> proc, const std::string name = "");
 
     public:
@@ -344,9 +355,10 @@ namespace LOGCPP_NAMESPACE {
         static void Sleep(int timeout);
 
     protected:
-        std::string m_strName;		///< 线程名
-        std::thread m_hThread;		///< 线程句柄
+        std::string m_strName;        ///< 线程名
+        std::thread m_hThread;        ///< 线程句柄
     };
+
     typedef std::shared_ptr<Thread> ThreadPtr_t;
 
     /**
@@ -355,6 +367,7 @@ namespace LOGCPP_NAMESPACE {
     class ThreadGroup : public NoCopyable {
     public:
         ThreadGroup();
+
         ~ThreadGroup();
 
     public:
@@ -399,8 +412,8 @@ namespace LOGCPP_NAMESPACE {
         bool IsThreadIn(ThreadPtr_t thread);
 
     private:
-        Mutex m_mtxThreadsLock;				///< 线程组同步锁
-        std::vector<ThreadPtr_t> m_lstThreads;	///< 线程列表
+        Mutex m_mtxThreadsLock;                ///< 线程组同步锁
+        std::vector<ThreadPtr_t> m_lstThreads;    ///< 线程列表
     };
 
     /**
@@ -409,9 +422,10 @@ namespace LOGCPP_NAMESPACE {
     class ThreadPool : public NoCopyable {
     public:
         ThreadPool();
+
         ~ThreadPool();
 
-        typedef std::function<void ()> FuncTaskProc_t;	///< 任务处理函数
+        typedef std::function<void()> FuncTaskProc_t;    ///< 任务处理函数
         typedef asl_thread_pool_ctx_t ThreadContext_t;
 
     public:
@@ -440,18 +454,20 @@ namespace LOGCPP_NAMESPACE {
          * @brief 工作线程处理函数
          * @param context 线程上下文
          */
-        void _WorkerThreadProc(ThreadContext_t* context);
+        void _WorkerThreadProc(ThreadContext_t *context);
 
-        ThreadContext_t* _AllocThreadContext();
-        void _FreeThreadContext(ThreadContext_t* context);
+        ThreadContext_t *_AllocThreadContext();
+
+        void _FreeThreadContext(ThreadContext_t *context);
+
         void _ReleaseFreeThreads();
 
     private:
-        int m_nMaxThreadNum;			///< 最大工作线程数
-        bool m_bWorking;				///< 线程池工作状态
-        ThreadGroup m_tgThreadGroup;	///< 工作线程组
-        Semaphore* m_pFreeThreadSem;	///< 空闲线程列表信号量
-        Mutex m_mtxFreeThreadListLock;	///< 空闲线程列表锁
-        std::deque<ThreadContext_t*> m_lstFreeThreadList;		///< 空闲线程列表
+        int m_nMaxThreadNum;            ///< 最大工作线程数
+        bool m_bWorking;                ///< 线程池工作状态
+        ThreadGroup m_tgThreadGroup;    ///< 工作线程组
+        Semaphore *m_pFreeThreadSem;    ///< 空闲线程列表信号量
+        Mutex m_mtxFreeThreadListLock;    ///< 空闲线程列表锁
+        std::deque<ThreadContext_t *> m_lstFreeThreadList;        ///< 空闲线程列表
     };
 }

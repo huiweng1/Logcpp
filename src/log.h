@@ -9,6 +9,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <sys/syscall.h>
+
 #define gettid() syscall(SYS_gettid)
 #define getpid() syscall(SYS_getpid)
 #define getppid() syscall(SYS_getppid)
@@ -20,13 +21,6 @@
 
 
 namespace LOGCPP_NAMESPACE {
-    /**
-    * @brief 日志输出类型
-    */
-    enum  {
-        NO,
-        YES,
-    };
     /**
      * @brief 日志输出类型
      */
@@ -41,7 +35,7 @@ namespace LOGCPP_NAMESPACE {
      * @param level 日志等级
      * @param log 日志
      */
-    typedef void (*logcpp_output_proc_t)(int level, const char* log);
+    typedef void (*logcpp_output_proc_t)(int level, const char *log);
 
     /**
      * @brief 日志输出配置
@@ -50,7 +44,7 @@ namespace LOGCPP_NAMESPACE {
         logcpp_output_type_t type;         /*!< 日志输出类型 */
         char path[1024];                    /*!< 输出路径(仅文件输出) */
         logcpp_output_proc_t output_proc;  /*!< 自定义输出函数(仅自定义输出) */
-        int level;                      	/*!< 日志等级 */
+        int level;                        /*!< 日志等级 */
         char module[1024];                  /*!< 模块名称 */
     } logcpp_output_t;
 
@@ -71,7 +65,7 @@ namespace LOGCPP_NAMESPACE {
      * @param outputs 输出配置列表
      * @param output_num 输出配置数
      */
-    void logcpp_config(const logcpp_output_t* outputs, int output_num);
+    void logcpp_config(const logcpp_output_t *outputs, int output_num);
 
     /**
      * @brief 打印日志
@@ -81,7 +75,7 @@ namespace LOGCPP_NAMESPACE {
      * @param fmt 格式化文本
      * @param args 参数列表
      */
-    void logcpp_write2(int level, const char* file, int line, const char* func, const char* fmt, va_list args);
+    void logcpp_write2(int level, const char *file, int line, const char *func, const char *fmt, va_list args);
 
 }
 

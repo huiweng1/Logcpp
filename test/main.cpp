@@ -8,25 +8,26 @@ using namespace std;
 
 int main() {
 
-    const char* module = "TTT";
-    int enable = 1;
-    int level =  LOGLEVEL_DEBUG;
-    int mode = 1;
+    const char *module = "TTT";
+    int enable = ENABLE_YES;
+    int level = LOGLEVEL_DEBUG;
+    int mode = MODE_FILE;
     const char* files_path = "/home/wenghui/logFile";
 
 
     std::cout << "Hello, World!" << std::endl;
 
-    InitLog(enable,
-            module,
-             level,
-             mode,
-             files_path);
+    if (InitLog(enable,
+                module,
+                level,
+                mode,
+                files_path) == 1) {
+        while (1) {
+            Trace("vvvvvv");
+            Info("sdsd");
+            Debug("lllllhfghsdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+        }
 
-    while(1){
-        Trace("vvvvvv");
-        Info("sdsd");
-        Debug("lllllhfghsddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
     }
 
 

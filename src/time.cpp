@@ -5,10 +5,13 @@
 
 #include "time.h"
 #include "utils.h"
+
 #ifdef WINDOWS
 #  include <windows.h>
 #else
+
 #  include <sys/time.h>
+
 #endif
 
 namespace LOGCPP_NAMESPACE {
@@ -21,11 +24,11 @@ namespace LOGCPP_NAMESPACE {
     Time Time::GetTime() {
 #ifdef WINDOWS
         SYSTEMTIME st;
-		::GetSystemTime(&st);
-		st.wYear -= 369;
-		FILETIME ft;
-		::SystemTimeToFileTime(&st, &ft);
-		return Time(((((uint64_t)ft.dwHighDateTime) << 32) + ft.dwLowDateTime) / 10);
+        ::GetSystemTime(&st);
+        st.wYear -= 369;
+        FILETIME ft;
+        ::SystemTimeToFileTime(&st, &ft);
+        return Time(((((uint64_t)ft.dwHighDateTime) << 32) + ft.dwLowDateTime) / 10);
 #else
         timeval t;
         gettimeofday(&t, 0);
@@ -64,20 +67,20 @@ namespace LOGCPP_NAMESPACE {
     }
 
     Datetime Datetime::ToSystemTime(Time value) {
-        time_t tv = (time_t)(value.Value() / 1000000);
+        time_t tv = (time_t) (value.Value() / 1000000);
         Datetime dt;
         dt.setDatetime(value, gmtime(&tv));
         return dt;
     }
 
     Datetime Datetime::ToLocalTime(Time value) {
-        time_t tv = (time_t)(value.Value() / 1000000);
+        time_t tv = (time_t) (value.Value() / 1000000);
         Datetime dt;
         dt.setDatetime(value, localtime(&tv));
         return dt;
     }
 
-    void Datetime::setDatetime(Time value, tm* dt) {
+    void Datetime::setDatetime(Time value, tm *dt) {
         m_nYear = dt->tm_year + 1900;
         m_nMonth = dt->tm_mon + 1;
         m_nDayOfWeek = dt->tm_wday + 1;
@@ -86,8 +89,8 @@ namespace LOGCPP_NAMESPACE {
         m_nHour = dt->tm_hour;
         m_nMinute = dt->tm_min;
         m_nSecond = dt->tm_sec;
-        m_nMilliseconds = (int)(value.Value() / 1000 % 1000);
-        m_nMicroseconds = (int)(value.Value() % 1000);
+        m_nMilliseconds = (int) (value.Value() / 1000 % 1000);
+        m_nMicroseconds = (int) (value.Value() % 1000);
     }
 
 
@@ -149,12 +152,12 @@ namespace LOGCPP_NAMESPACE {
     Rfc3339::Rfc3339() : m_bSummerTime(false), m_bLocalTime(false) {
     }
 
-    int64_t Rfc3339::Parse(const char* szStr) {
+    int64_t Rfc3339::Parse(const char *szStr) {
         std::string rfc3339Date(szStr);
 
         bool bMilliSec = false;
         bool utcOffset = false;
-        if(!_ValidateFormat(rfc3339Date, bMilliSec, utcOffset)) {
+        if (!_ValidateFormat(rfc3339Date, bMilliSec, utcOffset)) {
             return -1;
         }
 
@@ -165,19 +168,20 @@ namespace LOGCPP_NAMESPACE {
         int minute = atoi(rfc3339Date.substr(timeHourIndex + 1, timeMinuteIndex - timeHourIndex - 1).c_str());
         int second = atoi(rfc3339Date.substr(timeMinuteIndex + 1, timeSecondIndex - timeMinuteIndex - 1).c_str());
         int millisec = 0, mslen = 0;
-        if(bMilliSec) {
+        if (bMilliSec) {
             mslen = 4;
             millisec = atoi(rfc3339Date.substr(timeSecondIndex + 1, mslen - 1).c_str());
         }
 
         int numOffsetHour = 0;
         int numOffsetMinute = 0;
-        if(false == utcOffset) {
-            numOffsetHour = atoi(rfc3339Date.substr(timeSecondIndex + mslen, timeNumOffsetIndex - timeSecondIndex).c_str());
+        if (false == utcOffset) {
+            numOffsetHour = atoi(
+                    rfc3339Date.substr(timeSecondIndex + mslen, timeNumOffsetIndex - timeSecondIndex).c_str());
             numOffsetMinute = atoi(rfc3339Date.substr(timeNumOffsetIndex + mslen + 1).c_str());
         }
 
-        if(!_ValidateData(year, month, day, hour, minute, second, millisec, numOffsetHour, numOffsetMinute)) {
+        if (!_ValidateData(year, month, day, hour, minute, second, millisec, numOffsetHour, numOffsetMinute)) {
             return -1;
         }
 
@@ -205,13 +209,13 @@ namespace LOGCPP_NAMESPACE {
         tm *gt;
         gt = gmtime(&date);
         int tmp = gt->tm_hour;
-        if(m_bLocalTime) {
+        if (m_bLocalTime) {
             tm *lt;
             lt = localtime(&date);
             int offset = lt->tm_hour - tmp;
-            if(offset > 12) {
+            if (offset > 12) {
                 offset -= 24;
-            } else if(offset <= -12) {
+            } else if (offset <= -12) {
                 offset += 24;
             }
 
@@ -268,52 +272,52 @@ namespace LOGCPP_NAMESPACE {
         return (nYear % 4 == 0 && (nYear % 100 != 0 || nYear % 400 == 0));
     }
 
-    bool Rfc3339::_ValidateFormat(const std::string& strSrc, bool& bMilliSec, bool& bUtcOffset) {
-        if(strSrc.length() <= dateYearIndex || dateSeparation != strSrc.at(dateYearIndex)) {
+    bool Rfc3339::_ValidateFormat(const std::string &strSrc, bool &bMilliSec, bool &bUtcOffset) {
+        if (strSrc.length() <= dateYearIndex || dateSeparation != strSrc.at(dateYearIndex)) {
             return false;
         }
-        if(strSrc.length() <= dateMonthIndex || dateSeparation != strSrc.at(dateMonthIndex)) {
+        if (strSrc.length() <= dateMonthIndex || dateSeparation != strSrc.at(dateMonthIndex)) {
             return false;
         }
-        if(strSrc.length() <= dateTimeIndex || dateTimeSeparation != strSrc.at(dateTimeIndex)) {
+        if (strSrc.length() <= dateTimeIndex || dateTimeSeparation != strSrc.at(dateTimeIndex)) {
             return false;
         }
-        if(strSrc.length() <= timeHourIndex || timeSeparation != strSrc.at(timeHourIndex)) {
+        if (strSrc.length() <= timeHourIndex || timeSeparation != strSrc.at(timeHourIndex)) {
             return false;
         }
-        if(strSrc.length() <= timeMinuteIndex || timeSeparation != strSrc.at(timeMinuteIndex)) {
+        if (strSrc.length() <= timeMinuteIndex || timeSeparation != strSrc.at(timeMinuteIndex)) {
             return false;
         }
 
         int nMsLen = 0;
-        if(strSrc.length() <= timeSecondIndex) {
+        if (strSrc.length() <= timeSecondIndex) {
             return false;
         }
-        if(msSeparation == strSrc.at(timeSecondIndex)) {
+        if (msSeparation == strSrc.at(timeSecondIndex)) {
             bMilliSec = true;
             nMsLen = 4;
         }
 
-        if((int)strSrc.length() <= timeSecondIndex + nMsLen) {
+        if ((int) strSrc.length() <= timeSecondIndex + nMsLen) {
             return false;
         }
-        if(timeUtcOffset == strSrc.at(timeSecondIndex + nMsLen)) {
+        if (timeUtcOffset == strSrc.at(timeSecondIndex + nMsLen)) {
             bUtcOffset = true;
         } else {
-            if((int)strSrc.length() <= timeNumOffsetIndex + nMsLen) {
+            if ((int) strSrc.length() <= timeNumOffsetIndex + nMsLen) {
                 return false;
             }
-            if(timeNumOffsetPlus == strSrc.at(timeSecondIndex + nMsLen)) {
+            if (timeNumOffsetPlus == strSrc.at(timeSecondIndex + nMsLen)) {
                 bUtcOffset = false;
-            } else if(timeNumOffsetMinus == strSrc.at(timeSecondIndex + nMsLen)) {
+            } else if (timeNumOffsetMinus == strSrc.at(timeSecondIndex + nMsLen)) {
                 bUtcOffset = false;
             } else {
                 return false;
             }
         }
 
-        if(!bUtcOffset) {
-            if(timeSeparation != strSrc.at(timeNumOffsetIndex + nMsLen)) {
+        if (!bUtcOffset) {
+            if (timeSeparation != strSrc.at(timeNumOffsetIndex + nMsLen)) {
                 return false;
             }
         }
@@ -322,41 +326,41 @@ namespace LOGCPP_NAMESPACE {
 
     bool Rfc3339::_ValidateData(int nYear, int nMonth, int nDay, int nHour, int nMinute, int nSecond,
                                 int nMilliSec, int nNumOffsetHour, int nNumOffsetMinute) {
-        if((nYear < minYear) || (maxYear < nYear)) {
+        if ((nYear < minYear) || (maxYear < nYear)) {
             return false;
         }
-        if((nMonth < minMonth) || (maxMonth < nMonth)) {
+        if ((nMonth < minMonth) || (maxMonth < nMonth)) {
             return false;
         }
-        if(IsLeapYear(nYear) && (2 == nMonth)) {
-            if((nDay < minDay) || (maxDayFebruaryLeapYear < nDay)) {
+        if (IsLeapYear(nYear) && (2 == nMonth)) {
+            if ((nDay < minDay) || (maxDayFebruaryLeapYear < nDay)) {
                 return false;
             }
         }
-        if((nDay < minDay) || (maxDay[nMonth - 1] < nDay)) {
+        if ((nDay < minDay) || (maxDay[nMonth - 1] < nDay)) {
             return false;
         }
 
-        if((nHour < minHour) || (maxHour < nHour)) {
+        if ((nHour < minHour) || (maxHour < nHour)) {
             return false;
         }
-        if((nMinute < minMinute) || (maxMinute < nMinute)) {
+        if ((nMinute < minMinute) || (maxMinute < nMinute)) {
             return false;
         }
-        if((nSecond < minSecond) || (maxSecond < nSecond)) {
+        if ((nSecond < minSecond) || (maxSecond < nSecond)) {
             return false;
         }
-        if((nMilliSec < minMilliSec) || (maxMilliSec < nMilliSec)) {
+        if ((nMilliSec < minMilliSec) || (maxMilliSec < nMilliSec)) {
             return false;
         }
 
-        if((nNumOffsetHour < minNumOffsetHour) || (maxNumOffsetHour < nNumOffsetHour)) {
+        if ((nNumOffsetHour < minNumOffsetHour) || (maxNumOffsetHour < nNumOffsetHour)) {
             return false;
         }
         //if((numOffsetMinute < minMinute) || (maxMinute < numOffsetMinute)) {
         //	return false;
         //}
-        if(0 != nNumOffsetMinute) {
+        if (0 != nNumOffsetMinute) {
             return false;
         }
 

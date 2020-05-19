@@ -13,6 +13,7 @@
 #include <stdio.h>
 
 using namespace LOGCPP_NAMESPACE;
+
 static int ParseLogLevel(int Enable, int szLevel) {
     if (0 == Enable) {
         return LOGLEVEL_NONE;
@@ -21,7 +22,7 @@ static int ParseLogLevel(int Enable, int szLevel) {
     }
 }
 
-void logcpp_write(int level,  const char* file, int line, const char* func, const char* fmt, ...) {
+void logcpp_write(int level, const char *file, int line, const char *func, const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
     logcpp_write2(level, file, line, func, fmt, args);
@@ -29,35 +30,32 @@ void logcpp_write(int level,  const char* file, int line, const char* func, cons
 }
 
 
-bool InitLog(int enable,
-              const char* module,
-              int level,
-              int mode,
-              const char* files_path){
+int InitLog(int enable,
+            const char *module,
+            int level,
+            int mode,
+            const char *files_path) {
 
-    if(YES != enable && NO != enable){
-       cout << "enable setting error" << endl;
-       return false;
+    if (ENABLE_YES != enable && ENABLE_NO != enable) {
+        cout << "enable setting error" << endl;
+        return -1;
     }
-    if(level < LOGLEVEL_TRACE || level > LOGLEVEL_FATAL){
+    if (level < LOGLEVEL_TRACE || level > LOGLEVEL_FATAL) {
         cout << "level setting error" << endl;
-        return false;
+        return -1;
     }
-    if(ALOT_FILE != mode && ALOT_STDOUT != mode) {
+    if (MODE_CONSOLE != mode && MODE_FILE != mode) {
         cout << "mode setting error" << endl;
-        return false;
+        return -1;
     }
 
-    if(files_path == NULL){
-       string path = "/var/log/" + (string)module;
-       int len = path.length();
-       files_path = new char[len + 1];
-       strcpy((char*)files_path, path.c_str());
-
+    if (files_path == NULL) {
+        cout << "files_path setting error" << endl;
+        return -1;
     }
 
-    if(logcpp_init() < 0) {
-        return false;
+    if (logcpp_init() < 0) {
+        return -1;
     }
 
     logcpp_output_t opts[2];
@@ -66,14 +64,14 @@ bool InitLog(int enable,
     log_level = ParseLogLevel(enable, level);
 
     bool to_console = true;
-    if(to_console) {
+    if (to_console) {
         strcpy(opts[cnt].module, module);
         opts[cnt].type = ALOT_STDOUT;
         opts[cnt].level = log_level;
         ++cnt;
     }
 
-    if(ALOT_FILE == mode) {
+    if (ALOT_FILE == mode) {
         strcpy(opts[cnt].module, module);
         opts[cnt].type = ALOT_FILE;
         opts[cnt].level = log_level;
@@ -86,12 +84,11 @@ bool InitLog(int enable,
 
     Datetime dt = Datetime::GetLocalTime();
 
-    return true;
+    return 0;
 }
 
 
-
-void UnInitLog(){
+void UnInitLog() {
 
 }
 

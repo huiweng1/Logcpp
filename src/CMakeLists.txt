@@ -3,7 +3,7 @@ project(Logcpp)
 
 set(CMAKE_CXX_STANDARD 14)
 
-#add_executable(Logcpp main.cpp log.cpp log.h  utils.h thread.h time.h thread.cpp utils_inc.h time.cpp utils.cpp  file.h file.cpp logapi.cpp logapi.h)
+#add_executable(Logcpp main.cpp log.cpp log.h utils.h thread.h time.h thread.cpp utils_inc.h time.cpp utils.cpp file.h file.cpp logapi.cpp logapi.h)
 
 aux_source_directory(. SRC_LIST)
 message (${SRC_LIST})

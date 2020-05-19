@@ -4,14 +4,18 @@
 
 
 #include "utils.h"
+
 #ifdef WINDOWS
 #  include <WinSock2.h>
 #  include <Windows.h>
 #else
+
 #  include <unistd.h>
 #  include <signal.h>
 #  include <fcntl.h>
+
 #endif
+
 #include <assert.h>
 
 namespace LOGCPP_NAMESPACE {
@@ -22,42 +26,43 @@ namespace LOGCPP_NAMESPACE {
     NoCopyable::NoCopyable() {
     }
 
-    NoCopyable::NoCopyable(const NoCopyable& src) {
+    NoCopyable::NoCopyable(const NoCopyable &src) {
     }
 
-    const NoCopyable& NoCopyable::operator=(const NoCopyable& src) {
+    const NoCopyable &NoCopyable::operator=(const NoCopyable &src) {
         return *this;
     }
 
 
 #ifdef WINDOWS
     static BOOL WINAPI _asl_app_signal_manager_console_ctrl_header(DWORD dwCtrlType) {
-		switch(dwCtrlType) {
-		case CTRL_CLOSE_EVENT:
-		case CTRL_SHUTDOWN_EVENT:
-			if(SignalManager::Instance().OnKill()) {
-				Sleep(60000);
-			}
-			return TRUE;
-			break;
+        switch(dwCtrlType) {
+        case CTRL_CLOSE_EVENT:
+        case CTRL_SHUTDOWN_EVENT:
+            if(SignalManager::Instance().OnKill()) {
+                Sleep(60000);
+            }
+            return TRUE;
+            break;
 
-		case CTRL_C_EVENT:
-		case CTRL_BREAK_EVENT:
-			if(SignalManager::Instance().OnStop()) {
-				Sleep(60000);
-			}
-			return TRUE;
-			break;
+        case CTRL_C_EVENT:
+        case CTRL_BREAK_EVENT:
+            if(SignalManager::Instance().OnStop()) {
+                Sleep(60000);
+            }
+            return TRUE;
+            break;
 
-		case CTRL_LOGOFF_EVENT:
-			return FALSE;
-			break;
+        case CTRL_LOGOFF_EVENT:
+            return FALSE;
+            break;
 
-		default:
-			return FALSE;
-		}
-	}
+        default:
+            return FALSE;
+        }
+    }
 #else
+
     static void _asl_app_signal_manager_on_stop(int sig) {
         SignalManager::Instance().OnStop();
     }
@@ -65,6 +70,7 @@ namespace LOGCPP_NAMESPACE {
     static void _asl_app_signal_manager_on_kill(int sig) {
         SignalManager::Instance().OnKill();
     }
+
 #endif
 
     bool SignalManager::RegisterSignals(SignalProc_t stop_proc, SignalProc_t kill_proc) {
@@ -73,14 +79,14 @@ namespace LOGCPP_NAMESPACE {
 #ifdef WINDOWS
         return SetConsoleCtrlHandler(_asl_app_signal_manager_console_ctrl_header, TRUE) != NULL;
 #else
-        if(stop_proc) {
+        if (stop_proc) {
             signal(SIGINT, _asl_app_signal_manager_on_stop);
             signal(SIGQUIT, _asl_app_signal_manager_on_stop);
             signal(SIGSTOP, _asl_app_signal_manager_on_stop);
             signal(SIGTSTP, _asl_app_signal_manager_on_stop);
             signal(SIGTERM, _asl_app_signal_manager_on_stop);
         }
-        if(kill_proc) {
+        if (kill_proc) {
             signal(SIGKILL, _asl_app_signal_manager_on_kill);
         }
 
@@ -101,13 +107,13 @@ namespace LOGCPP_NAMESPACE {
 #endif
     }
 
-    SignalManager& SignalManager::Instance() {
+    SignalManager &SignalManager::Instance() {
         static SignalManager instance;
         return instance;
     }
 
     bool SignalManager::OnStop() {
-        if(m_funOnStop) {
+        if (m_funOnStop) {
             m_funOnStop();
             return true;
         } else {
@@ -116,7 +122,7 @@ namespace LOGCPP_NAMESPACE {
     }
 
     bool SignalManager::OnKill() {
-        if(m_funOnKill) {
+        if (m_funOnKill) {
             m_funOnKill();
             return true;
         } else {
