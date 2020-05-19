@@ -41,15 +41,14 @@ extern "C" {
 #define LOGLEVEL_INFO   2   /*!< 信息 */
 #define LOGLEVEL_WARN   3   /*!< 警告 */
 #define LOGLEVEL_ERROR  4   /*!< 错误 */
-#define LOGLEVEL_FATAL  5   /*!<  致命错误*/
+#define LOGLEVEL_FATAL  5   /*!< 致命错误*/
 
 #define LOGLEVEL_NONE   6   /*!< 无 */
 
 
 /**
- * @brief 写日志
+ * @brief 写日志,该函数为内部使用，不建议用户使用
 */
-
 
 #define logcpp_print(level, fmt, ...) \
     logcpp_write(level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);
@@ -69,7 +68,7 @@ extern "C" {
 
 
 /**
- * @brief 打印日志
+ * @brief 打印日志,该函数为内部使用，不建议用户使用
  * @param level 日志等级
  * @param file 代码文件
  * @param line 代码行
@@ -98,7 +97,7 @@ InitLog(int enable,
 
 
 /**
- * @brief 反日志初始化
+ * @brief 日志反初始化
  */
 LOG_API void
 UnInitLog();
