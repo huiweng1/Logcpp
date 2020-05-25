@@ -11,6 +11,8 @@
 #include "file.h"
 #include "time.h"
 #include <stdio.h>
+#include <fstream>
+
 
 using namespace LOGCPP_NAMESPACE;
 
@@ -40,6 +42,11 @@ int InitLog(int enable,
         cout << "enable setting error" << endl;
         return -1;
     }
+    if (MODE_CONSOLE == module) {
+        cout << "module setting error" << endl;
+        return -1;
+    }
+
     if (level < LOGLEVEL_TRACE || level > LOGLEVEL_FATAL) {
         cout << "level setting error" << endl;
         return -1;
@@ -49,9 +56,18 @@ int InitLog(int enable,
         return -1;
     }
 
-    if (files_path == NULL) {
-        cout << "files_path setting error" << endl;
-        return -1;
+    if (MODE_FILE == mode) {
+        if (files_path == NULL) {
+            cout << "files_path setting error" << endl;
+            return -1;
+        }
+
+        if (!File::Access(files_path)) {
+            if (!Directory::CreateDir(files_path)) {
+                cout << "files_path setting error" << endl;
+                return -1;
+            }
+        }
     }
 
     if (logcpp_init() < 0) {

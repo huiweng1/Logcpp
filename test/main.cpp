@@ -21,7 +21,7 @@ int main() {
                 module,
                 level,
                 mode,
-                files_path) == 1) {
+                files_path) == 0) {
         while (1) {
             Trace("vvvvvv");
             Info("sdsd");
