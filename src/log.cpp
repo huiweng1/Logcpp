@@ -10,7 +10,6 @@
 #include <fstream>
 #include <cstring>
 
-//todo
 #include <iostream>
 #include "file.h"
 #include "logapi.h"
@@ -25,13 +24,13 @@ namespace LOGCPP_NAMESPACE {
     static Mutex g_loggers_lock;
 
     static const char *g_szLogLevelStrings[] = {
-            "all",
-            "debug",
-            "info",
-            "notify",
-            "warning",
-            "error",
-            "none"
+            "TRACE",
+            "DEBUG",
+            "INFO",
+            "WORN",
+            "ERROR",
+            "FATAL",
+            "NONE"
     };
 
 
@@ -104,7 +103,7 @@ namespace LOGCPP_NAMESPACE {
             int len, i;
 
             /* 格式化日志 */
-            snprintf(acBuffer, ASL_LOG_MAX_LENGTH - 4, "%4.4d-%2.2d-%2.2d %2.2d:%2.2d:%2.2d %s: %s(%d:%d) %s:%d %s: ",
+            snprintf(acBuffer, ASL_LOG_MAX_LENGTH - 4, "[%4.4d-%2.2d-%2.2d %2.2d:%2.2d:%2.2d] <%s> [%s](pid=%d,tid=%d) %s:%d %s: ",
                      dt.GetYear(), dt.GetMonth(), dt.GetDay(), dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
                      g_szLogLevelStrings[level], g_outputs[0].module, pid, tid, p, line, func);
             len = (int) strlen(acBuffer);
